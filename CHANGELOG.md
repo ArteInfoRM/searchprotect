@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-12-14
+
+- Add an optional shop-specific redirect from validated native search pages to Motive Commerce Search, with automatic language detection and native fallback.
+- Supported versions include PrestaShop 1.7.8 / 8.x / 9.x.
+
 ## [1.0.6] - 2026-11-15
 
 ### Fixed

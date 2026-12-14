@@ -55,3 +55,13 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_e94181e13452968146a1987ce5fe6
 $_MODULE['<{searchprotect}prestashop>searchprotect_e86703e4e99a3afc1b01db90ed3a4ace'] = 'Torna alla homepage e prova una nuova ricerca.';
 
 $_MODULE['<{searchprotect}prestashop>searchprotect_82ada3ecfa7c9965b4cee97b53f5e807'] = 'Torna alla homepage';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_f3981b1e476c2b578f405fb8ec572382'] = 'Motore di ricerca non valido.';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_5aa616d3a974a97caae69646e33ada88'] = 'Ricerca nel front office';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_16de203751c26c6b5b7e041fadb527bb'] = 'Le ricerche valide vengono reindirizzate solo se il servizio è configurato per la lingua corrente.';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_d1da481a2f6868f880b56a3b93c6b81b'] = 'Mantieni la ricerca nativa';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_226a1501bb7c09541338dfd412f40911'] = 'Reindirizza a Motive Commerce Search';

@@ -11,8 +11,8 @@ If credentials are necessary, follow https://www.tecnoacquisti.com/it/content/19
 
 ## Updates and support status
 
-Use the latest release in the 1.0 line. No separate backport policy is currently documented for older patches. Declared requirements remain PrestaShop 1.7 / 8.x and PHP 7.4+;
-compatibility does not imply upstream security support for those platforms.
+Use the latest release in the 1.1 line. No separate backport policy is currently documented for older patches. Supported versions are PrestaShop 1.7.8 / 8.x / 9.x with PHP 7.4+ as permitted by the core.
+Compatibility does not imply upstream security support for those platforms.
 A fixed security support end date has not been established for this legacy
 module; contact the maintainer for current support information. This document
 does not establish a statutory support period or a CRA conformity claim.

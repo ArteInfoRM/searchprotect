@@ -115,12 +115,14 @@
     <div class="generated-note">Generated from the Markdown source included with the module.</div>
 <h1>SearchProtect</h1>
 <blockquote>PrestaShop module — blocks malformed or oversized search queries to prevent DoS attacks on MariaDB.</blockquote>
-<p><a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a> <a href="https://www.prestashop.com"><img alt="PrestaShop" src="https://img.shields.io/badge/PrestaShop-1.7%20%7C%208.x-purple.svg"></a> <a href="https://php.net"><img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%2B-8892BF.svg"></a></p>
+<p><a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a> <a href="https://www.prestashop.com"><img alt="PrestaShop" src="https://img.shields.io/badge/PrestaShop-1.7.8%20%7C%208.x%20%7C%209.x-purple.svg"></a> <a href="https://php.net"><img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%2B-8892BF.svg"></a></p>
 <hr>
 <h2>The problem</h2>
 <p>Attackers flood the PrestaShop search endpoint (<code>/search</code>, <code>/busqueda</code>, and third-party modules such as <strong>IQITSearch</strong>) with requests whose <code>s=</code> parameter contains hundreds of nested <code>&amp;amp;</code> entities and repeated <code>?page=N</code> injections. Each request triggers a full MariaDB full-text query, causing CPU/load spikes that can take the site offline.</p>
 <h2>How it works</h2>
 <p>The module hooks into <code>actionFrontControllerInitBefore</code> — the earliest possible point in the PrestaShop lifecycle — and inspects the query <strong>before</strong> any controller or database code runs. Offending IPs receive a <code>429 Too Many Requests</code> response and are temporarily blocked. Non-string search values (for example <code>s[]=example</code>) are rejected with <code>400 Bad Request</code>, without a temporary IP block. Their contents are not logged; the log stores a fixed placeholder instead. Browser requests display a translated error page with a link to the current shop homepage; AJAX/JSON requests receive a JSON error with HTTP 400.</p>
+<h2>Front-office search</h2>
+<p>In <strong>Configure → Front-office search</strong>, select <strong>Redirect to Motive Commerce Search</strong> to send valid native search page visits to the current shop’s localized homepage with the <code>mot_q</code> keyword. The module checks the request and IP before issuing a temporary redirect. Existing installations default to native search. If Motive is inactive or unconfigured for the current language, native search remains available. POST, AJAX, JSON requests, tag-only searches and third-party controllers keep their existing behavior. Native pagination and sorting parameters are discarded.</p>
 <h2>Protection rules</h2>
 <table><thead><tr><th>Code</th><th>What is checked</th><th>Default threshold</th></tr></thead><tbody><tr><td><code>invalid_query_type</code></td><td>Search value is not a string (<code>s</code>, <code>search_query</code>, or <code>q</code>)</td><td>HTTP 400, no IP block</td></tr><tr><td><code>query_too_long</code></td><td>Raw length of <code>s=</code></td><td>100 chars</td></tr><tr><td><code>amp_flood</code></td><td>Repeated <code>&amp;amp;</code> entities after double URL-decode</td><td>5 occurrences</td></tr><tr><td><code>page_injection</code></td><td>Repeated <code>?page=</code> inside the query value</td><td>3 occurrences</td></tr><tr><td><code>querystring_too_long</code></td><td>Total length of <code>QUERY_STRING</code></td><td>2 000 chars</td></tr><tr><td><code>encoding_abuse</code></td><td>Chains of <code>%25</code> (recursive percent-encoding)</td><td>5 in a row</td></tr><tr><td><code>iqit_amp_page_combo</code></td><td>Amp-flooded <code>s=</code> combined with a separate <code>&amp;page=</code> param</td><td>—</td></tr><tr><td><code>ip_blocked</code></td><td>IP is already in the active block list</td><td>—</td></tr></tbody></table>
 <p>All thresholds are configurable from the back-office without editing code.</p>
@@ -142,7 +144,7 @@
 <li>Click <strong>Configure</strong> to adjust thresholds and block duration.</li>
 </ol>
 <h2>Requirements</h2>
-<table><thead><tr><th>Requirement</th><th>Version</th></tr></thead><tbody><tr><td>PrestaShop</td><td>1.7.x or 8.x</td></tr><tr><td>PHP</td><td>7.4 or higher</td></tr></tbody></table>
+<table><thead><tr><th>Requirement</th><th>Version</th></tr></thead><tbody><tr><td>PrestaShop</td><td>1.7.8 / 8.x / 9.x</td></tr><tr><td>PHP</td><td>7.4 or higher, subject to the PHP requirements of the installed PrestaShop version</td></tr></tbody></table>
 <h2>IP blocking</h2>
 <p>Blocked IPs are stored in two places:</p>
 <ul>
@@ -157,7 +159,9 @@
 ├── LICENSE
 ├── README.md
 ├── CHANGELOG.md
-├── config.xml
+├── SECURITY.md
+├── THIRD-PARTY-NOTICES.md
+├── documentation/
 ├── index.php
 ├── searchprotect.php
 ├── translations/

@@ -3,7 +3,7 @@
 > PrestaShop module — blocks malformed or oversized search queries to prevent DoS attacks on MariaDB.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7%20%7C%208.x-purple.svg)](https://www.prestashop.com)
+[![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7.8%20%7C%208.x%20%7C%209.x-purple.svg)](https://www.prestashop.com)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-8892BF.svg)](https://php.net)
 
 ---
@@ -25,6 +25,10 @@ Non-string search values (for example `s[]=example`) are rejected with
 the log stores a fixed placeholder instead. Browser requests display a translated
 error page with a link to the current shop homepage; AJAX/JSON requests receive
 a JSON error with HTTP 400.
+
+## Front-office search
+
+In **Configure → Front-office search**, select **Redirect to Motive Commerce Search** to send valid native search page visits to the current shop’s localized homepage with the `mot_q` keyword. The module checks the request and IP before issuing a temporary redirect. Existing installations default to native search. If Motive is inactive or unconfigured for the current language, native search remains available. POST, AJAX, JSON requests, tag-only searches and third-party controllers keep their existing behavior. Native pagination and sorting parameters are discarded.
 
 ## Protection rules
 
@@ -62,8 +66,8 @@ All thresholds are configurable from the back-office without editing code.
 
 | Requirement | Version |
 |-------------|---------|
-| PrestaShop | 1.7.x or 8.x |
-| PHP | 7.4 or higher |
+| PrestaShop | 1.7.8 / 8.x / 9.x |
+| PHP | 7.4 or higher, subject to the PHP requirements of the installed PrestaShop version |
 
 ## IP blocking
 
@@ -84,7 +88,9 @@ searchprotect/
 ├── LICENSE
 ├── README.md
 ├── CHANGELOG.md
-├── config.xml
+├── SECURITY.md
+├── THIRD-PARTY-NOTICES.md
+├── documentation/
 ├── index.php
 ├── searchprotect.php
 ├── translations/

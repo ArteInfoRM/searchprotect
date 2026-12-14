@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <module>
-    <n>searchprotect</n>
+    <name>searchprotect</name>
     <displayName><![CDATA[Search Protect]]></displayName>
-    <version><![CDATA[1.0.3]]></version>
+    <version><![CDATA[1.1.0]]></version>
     <description><![CDATA[Blocks malformed or oversized search queries to prevent DoS attacks on MariaDB.]]></description>
     <author><![CDATA[Tecnoacquisti.com]]></author>
     <tab><![CDATA[others]]></tab>

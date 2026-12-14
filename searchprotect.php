@@ -7,7 +7,7 @@
  * @copyright 2026 Tecnoacquisti.com - Arte e Informatica di Loris Modena e c. s.a.s.
  * @license   MIT
  *
- * @version   1.0.6
+ * @version   1.1.0
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -15,6 +15,8 @@ if (!defined('_PS_VERSION_')) {
 
 class SearchProtect extends Module
 {
+    private const SEARCH_NATIVE = 'native';
+    private const SEARCH_MOTIVE = 'motive';
     private const DEFAULT_MAX_LENGTH = 100;
     private const DEFAULT_MAX_AMPS = 5;
     private const DEFAULT_MAX_PAGES = 3;
@@ -26,7 +28,7 @@ class SearchProtect extends Module
     {
         $this->name = 'searchprotect';
         $this->tab = 'others';
-        $this->version = '1.0.6';
+        $this->version = '1.1.0';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -72,7 +74,7 @@ class SearchProtect extends Module
 
     private function uninstallConfig()
     {
-        $keys = ['SP_MAX_LENGTH', 'SP_MAX_AMPS', 'SP_MAX_PAGES', 'SP_BLOCK_DURATION', 'SP_LOG_ENABLED'];
+        $keys = ['SP_MAX_LENGTH', 'SP_MAX_AMPS', 'SP_MAX_PAGES', 'SP_BLOCK_DURATION', 'SP_LOG_ENABLED', 'SP_SEARCH_PROVIDER'];
 
         foreach ($keys as $key) {
             Configuration::deleteByName($key);
@@ -131,7 +133,10 @@ class SearchProtect extends Module
             }
         }
 
-        $isSearch = ($controller === 'search')
+        $isNativeSearch = isset($params['controller'])
+            && $params['controller'] instanceof SearchController
+            && $params['controller']->php_self === 'search';
+        $isSearch = $isNativeSearch || ($controller === 'search')
             || $isThirdParty
             || (strpos($uri, '/busqueda') !== false)
             || (strpos($uri, '/recherche') !== false)
@@ -175,6 +180,67 @@ class SearchProtect extends Module
             $this->blockIp($ip);
             $this->logAttempt($ip, $query, $reason);
             $this->denyRequest($reason);
+        }
+
+        if ($isNativeSearch && $this->isSearchNavigation()) {
+            $destination = $this->getSearchDestination($query);
+            if ($destination !== null) {
+                header('Cache-Control: no-store');
+                header('Location: ' . $destination, true, 302);
+                exit;
+            }
+        }
+    }
+
+    /**
+     * Only replace full-page keyword searches and empty search pages.
+     */
+    private function isSearchNavigation()
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
+            || Tools::getValue('ajax')
+            || Tools::getValue('instantSearch')
+            || Tools::getValue('ajaxSearch')
+            || strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') === 0
+            || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') !== false
+        ) {
+            return false;
+        }
+
+        return Tools::getValue('s', '') !== '' || Tools::getValue('search_query', '') !== ''
+            || (Tools::getValue('tag', '') === '' && Tools::getValue('q', '') === '');
+    }
+
+    /**
+     * Resolve the selected provider in the current shop and language.
+     */
+    private function getSearchDestination($query)
+    {
+        switch (Configuration::get('SP_SEARCH_PROVIDER')) {
+            case self::SEARCH_MOTIVE:
+                if (!Module::isEnabled('motive')) {
+                    return null;
+                }
+                $provider = Module::getInstanceByName('motive');
+                if (!$provider || !is_callable([$provider, 'isConfigured']) || !$provider->isConfigured()) {
+                    return null;
+                }
+
+                if (!preg_match('//u', $query) || preg_match('/[\x00-\x1F\x7F]/', $query)) {
+                    $this->logAttempt($this->getClientIp(), null, 'invalid_search_text');
+                    $this->denyRequest('invalid_search_text', 400);
+                }
+
+                return $this->context->link->getPageLink(
+                    'index',
+                    null,
+                    (int) $this->context->language->id,
+                    $query === '' ? [] : ['mot_q' => $query],
+                    false,
+                    (int) $this->context->shop->id
+                );
+            default:
+                return null;
         }
     }
 
@@ -422,6 +488,10 @@ class SearchProtect extends Module
         $maxAmps = (int) Tools::getValue('SP_MAX_AMPS');
         $maxPages = (int) Tools::getValue('SP_MAX_PAGES');
         $blockDur = (int) Tools::getValue('SP_BLOCK_DURATION');
+        $provider = Tools::getValue('SP_SEARCH_PROVIDER', Configuration::get('SP_SEARCH_PROVIDER') ?: self::SEARCH_NATIVE);
+        if (!in_array($provider, [self::SEARCH_NATIVE, self::SEARCH_MOTIVE], true)) {
+            $errors[] = $this->l('Invalid search provider.');
+        }
         $logOn = (bool) Tools::getValue('SP_LOG_ENABLED');
 
         if ($maxLen < 10 || $maxLen > 2000) {
@@ -449,6 +519,7 @@ class SearchProtect extends Module
         Configuration::updateValue('SP_MAX_PAGES', $maxPages);
         Configuration::updateValue('SP_BLOCK_DURATION', $blockDur);
         Configuration::updateValue('SP_LOG_ENABLED', $logOn);
+        Configuration::updateValue('SP_SEARCH_PROVIDER', $provider);
 
         return $this->displayConfirmation($this->l('Settings saved.'));
     }
@@ -462,6 +533,20 @@ class SearchProtect extends Module
                     'icon' => 'icon-shield',
                 ],
                 'input' => [
+                    [
+                        'type' => 'select',
+                        'name' => 'SP_SEARCH_PROVIDER',
+                        'label' => $this->l('Front-office search'),
+                        'desc' => $this->l('Valid search pages redirect only when the provider is configured for the current language.'),
+                        'options' => [
+                            'query' => [
+                                ['id' => self::SEARCH_NATIVE, 'name' => $this->l('Keep native search')],
+                                ['id' => self::SEARCH_MOTIVE, 'name' => $this->l('Redirect to Motive Commerce Search')],
+                            ],
+                            'id' => 'id',
+                            'name' => 'name',
+                        ],
+                    ],
                     [
                         'type' => 'text',
                         'label' => $this->l('Max query length (chars)'),
@@ -515,6 +600,7 @@ class SearchProtect extends Module
         $helper->submit_action = 'submit_searchprotect';
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
         $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
+        $helper->fields_value['SP_SEARCH_PROVIDER'] = Configuration::get('SP_SEARCH_PROVIDER') ?: self::SEARCH_NATIVE;
         $helper->fields_value['SP_MAX_LENGTH'] = Configuration::get('SP_MAX_LENGTH');
         $helper->fields_value['SP_MAX_AMPS'] = Configuration::get('SP_MAX_AMPS');
         $helper->fields_value['SP_MAX_PAGES'] = Configuration::get('SP_MAX_PAGES');
