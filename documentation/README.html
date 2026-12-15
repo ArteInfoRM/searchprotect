@@ -114,18 +114,26 @@
 <main>
     <div class="generated-note">Generated from the Markdown source included with the module.</div>
 <h1>SearchProtect</h1>
-<blockquote>PrestaShop module — blocks malformed or oversized search queries to prevent DoS attacks on MariaDB.</blockquote>
-<p><a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a> <a href="https://www.prestashop.com"><img alt="PrestaShop" src="https://img.shields.io/badge/PrestaShop-1.7.8%20%7C%208.x%20%7C%209.x-purple.svg"></a> <a href="https://php.net"><img alt="PHP" src="https://img.shields.io/badge/PHP-7.4%2B-8892BF.svg"></a></p>
-<hr>
-<h2>The problem</h2>
-<p>Attackers flood the PrestaShop search endpoint (<code>/search</code>, <code>/busqueda</code>, and third-party modules such as <strong>IQITSearch</strong>) with requests whose <code>s=</code> parameter contains hundreds of nested <code>&amp;amp;</code> entities and repeated <code>?page=N</code> injections. Each request triggers a full MariaDB full-text query, causing CPU/load spikes that can take the site offline.</p>
-<h2>How it works</h2>
-<p>The module hooks into <code>actionFrontControllerInitBefore</code> — the earliest possible point in the PrestaShop lifecycle — and inspects the query <strong>before</strong> any controller or database code runs. Offending IPs receive a <code>429 Too Many Requests</code> response and are temporarily blocked. Non-string search values (for example <code>s[]=example</code>) are rejected with <code>400 Bad Request</code>, without a temporary IP block. Their contents are not logged; the log stores a fixed placeholder instead. Browser requests display a translated error page with a link to the current shop homepage; AJAX/JSON requests receive a JSON error with HTTP 400.</p>
+<p>SearchProtect by Tecnoacquisti.com® protects storefront search and preserves multilingual search terms in alternate links. The module supports PrestaShop 1.7.8 / 8.x / 9.x.</p>
+<h2>Search SEO</h2>
+<p>On native search and IQIT Search listings, the module uses <code>actionFrontControllerSetVariables</code> to repair alternate and canonical URLs before Smarty renders the page. A term such as <code>NIÑOS</code> should remain the same after a round trip between languages. See <a href="https://github.com/PrestaShop/PrestaShop/issues/43945">PrestaShop issue #43945</a>.</p>
+<p>Each link type can be left unchanged, repaired (default), or removed on search pages. Repairs only replace a recognized HTML-encoded copy of the original GET value. The module preserves the route, language, other parameters and fragment. The language switcher stays available. The separate noindex option defaults to enabled. Themes may omit the canonical link on noindex pages. Turn noindex off to leave the original robots policy in place.</p>
+<h2>Search pagination and request limits</h2>
+<p>The additional rules run in <code>actionFrontControllerInitBefore</code> before listing queries. They cover native and IQIT searches, including AJAX. Other modules and web server rules may run first.</p>
+<ul>
+<li>Choose <strong>Observe only</strong> to count matches before enforcement on a new shop. Existing protection rules remain active. <strong>Disabled</strong> turns off only the additional rules.</li>
+<li><strong>Enforce limits</strong> is the default. The highest page defaults to 10. Explicit page sizes default to 12, 24 and 36 plus the configured storefront default when applicable. Adjust the list and ceiling to match the theme. Higher pages and unsupported sizes return HTTP 400. The module does not hide pagination links or Show All controls.</li>
+<li>Duplicate parameters, ambiguous keys, nested page parameters and malformed pagination are rejected. The default word limit is eight. Nested entity detection and sort format checks can be switched off independently.</li>
+<li>New validation failures return HTTP 400 without temporarily blocking the visitor. AJAX requests receive a JSON error. The optional fixed-window IP limit defaults to zero (disabled). It counts search requests including AJAX and returns HTTP 429 until the next minute.</li>
+<li>Daily UTC totals distinguish observed matches, rejections and pages with repaired alternate links. They use per-shop files on the local node under <code>var/cache</code>. Clearing this directory resets the totals. A write failure prevents local counting and rate limiting. The validation rules continue to run.</li>
+</ul>
+<h2>Upgrade from 1.1</h2>
+<p>Use the module manager upgrade action so the additional hook is registered. Existing settings remain in place. Review page sizes and limits in each shop. Test a valid search, language change, sorting and pagination before rollout. The module requires no core or theme override.</p>
 <h2>Front-office search</h2>
 <p>In <strong>Configure → Front-office search</strong>, select <strong>Redirect to Motive Commerce Search</strong> to send valid native search page visits to the current shop’s localized homepage with the <code>mot_q</code> keyword. The module checks the request and IP before issuing a temporary redirect. Existing installations default to native search. If Motive is inactive or unconfigured for the current language, native search remains available. POST, AJAX, JSON requests, tag-only searches and third-party controllers keep their existing behavior. Native pagination and sorting parameters are discarded.</p>
 <h2>Protection rules</h2>
 <table><thead><tr><th>Code</th><th>What is checked</th><th>Default threshold</th></tr></thead><tbody><tr><td><code>invalid_query_type</code></td><td>Search value is not a string (<code>s</code>, <code>search_query</code>, or <code>q</code>)</td><td>HTTP 400, no IP block</td></tr><tr><td><code>query_too_long</code></td><td>Raw length of <code>s=</code></td><td>100 chars</td></tr><tr><td><code>amp_flood</code></td><td>Repeated <code>&amp;amp;</code> entities after double URL-decode</td><td>5 occurrences</td></tr><tr><td><code>page_injection</code></td><td>Repeated <code>?page=</code> inside the query value</td><td>3 occurrences</td></tr><tr><td><code>querystring_too_long</code></td><td>Total length of <code>QUERY_STRING</code></td><td>2 000 chars</td></tr><tr><td><code>encoding_abuse</code></td><td>Chains of <code>%25</code> (recursive percent-encoding)</td><td>5 in a row</td></tr><tr><td><code>iqit_amp_page_combo</code></td><td>Amp-flooded <code>s=</code> combined with a separate <code>&amp;page=</code> param</td><td>—</td></tr><tr><td><code>ip_blocked</code></td><td>IP is already in the active block list</td><td>—</td></tr></tbody></table>
-<p>All thresholds are configurable from the back-office without editing code.</p>
+<p>The original input checks remain active independently of the new limits. The legacy event list is hidden in multistore because historical rows have no shop identifier.</p>
 <h2>Detected endpoints</h2>
 <ul>
 <li><code>/search</code> (PrestaShop native controller)</li>
@@ -149,32 +157,10 @@
 <p>Blocked IPs are stored in two places:</p>
 <ul>
 <li><strong>PrestaShop cache</strong> (Redis / Memcached if configured) — expiry timestamp as the cached value.</li>
-<li><strong>File fallback</strong> — <code>var/logs/searchprotect_blocks.json</code> for environments without a cache layer.</li>
+<li><strong>File fallback</strong> — <code>var/logs/searchprotect_blocks_&lt;shop&gt;.json</code> for environments without a cache layer.</li>
 </ul>
 <p>The default block duration is <strong>1 hour</strong> (3 600 seconds, configurable up to 24 hours).</p>
 <p>SearchProtect uses PrestaShop <code>Tools::getRemoteAddr()</code> for client IP detection. If your shop runs behind a reverse proxy or CDN, configure PrestaShop&#039;s trusted proxy/reverse proxy settings where supported and verify the resolved IP on your PrestaShop version so SearchProtect logs and blocks the intended client address.</p>
-<h2>Directory structure</h2>
-<pre><code>searchprotect/
-├── .htaccess
-├── LICENSE
-├── README.md
-├── CHANGELOG.md
-├── SECURITY.md
-├── THIRD-PARTY-NOTICES.md
-├── documentation/
-├── index.php
-├── searchprotect.php
-├── translations/
-│   ├── index.php
-│   └── it.php
-└── views/
-    └── templates/
-        ├── index.php
-        ├── admin/
-        │   ├── index.php
-        │   └── logs.tpl
-        └── hook/
-            └── index.php</code></pre>
 <h2>Support</h2>
 <ul>
 <li><strong>Website:</strong> <a href="https://www.tecnoacquisti.com">tecnoacquisti.com</a></li>

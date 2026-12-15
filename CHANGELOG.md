@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-15
+
+### Added
+
+- Repair multilingual search terms in alternate and canonical URLs, with independent removal and noindex settings.
+- Check page numbers, page sizes, duplicate keys, nested entities, sort format and word counts on native and IQIT search pages.
+- Add observation mode, shop-specific daily counters and an optional per-minute client limit.
+- Register the template hook during the 1.2.0 upgrade. Support PrestaShop 1.7.8 / 8.x / 9.x.
+
+### Changed
+
+- Redact new legacy database entries and isolate file-based IP blocks by shop. Existing rows are preserved.
+
 ## [1.1.0] - 2026-12-14
 
 - Add an optional shop-specific redirect from validated native search pages to Motive Commerce Search, with automatic language detection and native fallback.

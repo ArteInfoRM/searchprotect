@@ -1,6 +1,6 @@
 # Third-party notices
 
-The SearchProtect 1.1.0 source and release file inventory were reviewed for
+The SearchProtect 1.2.0 source tree was reviewed for
 bundled libraries, manifests, lockfiles, scripts, fonts and remote services.
 No separately identifiable third-party library is bundled. No Composer/npm
 installation is required. Original module code remains under the MIT license

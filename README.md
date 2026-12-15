@@ -1,30 +1,26 @@
 # SearchProtect
 
-> PrestaShop module — blocks malformed or oversized search queries to prevent DoS attacks on MariaDB.
+SearchProtect by Tecnoacquisti.com® protects storefront search and preserves multilingual search terms in alternate links. The module supports PrestaShop 1.7.8 / 8.x / 9.x.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PrestaShop](https://img.shields.io/badge/PrestaShop-1.7.8%20%7C%208.x%20%7C%209.x-purple.svg)](https://www.prestashop.com)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B-8892BF.svg)](https://php.net)
+## Search SEO
 
----
+On native search and IQIT Search listings, the module uses `actionFrontControllerSetVariables` to repair alternate and canonical URLs before Smarty renders the page. A term such as `NIÑOS` should remain the same after a round trip between languages. See [PrestaShop issue #43945](https://github.com/PrestaShop/PrestaShop/issues/43945).
 
-## The problem
+Each link type can be left unchanged, repaired (default), or removed on search pages. Repairs only replace a recognized HTML-encoded copy of the original GET value. The module preserves the route, language, other parameters and fragment. The language switcher stays available. The separate noindex option defaults to enabled. Themes may omit the canonical link on noindex pages. Turn noindex off to leave the original robots policy in place.
 
-Attackers flood the PrestaShop search endpoint (`/search`, `/busqueda`, and third-party modules
-such as **IQITSearch**) with requests whose `s=` parameter contains hundreds of nested
-`&amp;` entities and repeated `?page=N` injections. Each request triggers a full MariaDB
-full-text query, causing CPU/load spikes that can take the site offline.
+## Search pagination and request limits
 
-## How it works
+The additional rules run in `actionFrontControllerInitBefore` before listing queries. They cover native and IQIT searches, including AJAX. Other modules and web server rules may run first.
 
-The module hooks into `actionFrontControllerInitBefore` — the earliest possible point in the
-PrestaShop lifecycle — and inspects the query **before** any controller or database code runs.
-Offending IPs receive a `429 Too Many Requests` response and are temporarily blocked.
-Non-string search values (for example `s[]=example`) are rejected with
-`400 Bad Request`, without a temporary IP block. Their contents are not logged;
-the log stores a fixed placeholder instead. Browser requests display a translated
-error page with a link to the current shop homepage; AJAX/JSON requests receive
-a JSON error with HTTP 400.
+- Choose **Observe only** to count matches before enforcement on a new shop. Existing protection rules remain active. **Disabled** turns off only the additional rules.
+- **Enforce limits** is the default. The highest page defaults to 10. Explicit page sizes default to 12, 24 and 36 plus the configured storefront default when applicable. Adjust the list and ceiling to match the theme. Higher pages and unsupported sizes return HTTP 400. The module does not hide pagination links or Show All controls.
+- Duplicate parameters, ambiguous keys, nested page parameters and malformed pagination are rejected. The default word limit is eight. Nested entity detection and sort format checks can be switched off independently.
+- New validation failures return HTTP 400 without temporarily blocking the visitor. AJAX requests receive a JSON error. The optional fixed-window IP limit defaults to zero (disabled). It counts search requests including AJAX and returns HTTP 429 until the next minute.
+- Daily UTC totals distinguish observed matches, rejections and pages with repaired alternate links. They use per-shop files on the local node under `var/cache`. Clearing this directory resets the totals. A write failure prevents local counting and rate limiting. The validation rules continue to run.
+
+## Upgrade from 1.1
+
+Use the module manager upgrade action so the additional hook is registered. Existing settings remain in place. Review page sizes and limits in each shop. Test a valid search, language change, sorting and pagination before rollout. The module requires no core or theme override.
 
 ## Front-office search
 
@@ -43,7 +39,7 @@ In **Configure → Front-office search**, select **Redirect to Motive Commerce S
 | `iqit_amp_page_combo` | Amp-flooded `s=` combined with a separate `&page=` param | — |
 | `ip_blocked` | IP is already in the active block list | — |
 
-All thresholds are configurable from the back-office without editing code.
+The original input checks remain active independently of the new limits. The legacy event list is hidden in multistore because historical rows have no shop identifier.
 
 ## Detected endpoints
 
@@ -74,37 +70,11 @@ All thresholds are configurable from the back-office without editing code.
 Blocked IPs are stored in two places:
 
 - **PrestaShop cache** (Redis / Memcached if configured) — expiry timestamp as the cached value.
-- **File fallback** — `var/logs/searchprotect_blocks.json` for environments without a cache layer.
+- **File fallback** — `var/logs/searchprotect_blocks_<shop>.json` for environments without a cache layer.
 
 The default block duration is **1 hour** (3 600 seconds, configurable up to 24 hours).
 
 SearchProtect uses PrestaShop `Tools::getRemoteAddr()` for client IP detection. If your shop runs behind a reverse proxy or CDN, configure PrestaShop's trusted proxy/reverse proxy settings where supported and verify the resolved IP on your PrestaShop version so SearchProtect logs and blocks the intended client address.
-
-## Directory structure
-
-```
-searchprotect/
-├── .htaccess
-├── LICENSE
-├── README.md
-├── CHANGELOG.md
-├── SECURITY.md
-├── THIRD-PARTY-NOTICES.md
-├── documentation/
-├── index.php
-├── searchprotect.php
-├── translations/
-│   ├── index.php
-│   └── it.php
-└── views/
-    └── templates/
-        ├── index.php
-        ├── admin/
-        │   ├── index.php
-        │   └── logs.tpl
-        └── hook/
-            └── index.php
-```
 
 ## Support
 

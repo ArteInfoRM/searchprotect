@@ -6,43 +6,36 @@
  * @license   MIT
  *}
 
-{if empty($sp_rows)}
-    <div class="alert alert-info">
-        {$sp_label_empty|escape:'html':'UTF-8'}
-    </div>
-{else}
-    <div class="panel">
-        <div class="panel-heading">
-            <i class="icon-warning-sign"></i>
-            {$sp_label_title|escape:'html':'UTF-8'}
-        </div>
-        <div class="table-responsive">
-            <table class="table tableDnDcontainer">
-                <thead>
-                    <tr>
-                        <th>{$sp_label_date|escape:'html':'UTF-8'}</th>
-                        <th>{$sp_label_ip|escape:'html':'UTF-8'}</th>
-                        <th>{$sp_label_reason|escape:'html':'UTF-8'}</th>
-                        <th>{$sp_label_query|escape:'html':'UTF-8'}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {foreach from=$sp_rows item=row}
-                        <tr>
-                            <td>{$row.blocked_at|escape:'html':'UTF-8'}</td>
-                            <td><code>{$row.ip|escape:'html':'UTF-8'}</code></td>
-                            <td>
-                                <span class="badge badge-danger">
-                                    {$row.reason|escape:'html':'UTF-8'}
-                                </span>
-                            </td>
-                            <td>
-                                <small>{$row.query|escape:'html':'UTF-8'|truncate:120:'…'}</small>
-                            </td>
-                        </tr>
-                    {/foreach}
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="panel">
+  <div class="panel-heading">{$sp_today|escape:'html':'UTF-8'}</div>
+  <table class="table">
+    <tbody>
+      {foreach from=$sp_counts key=reason item=total}
+        <tr><th scope="row">{$reason|escape:'html':'UTF-8'}</th><td>{$total|intval}</td></tr>
+      {foreachelse}
+        <tr><td>{$sp_none|escape:'html':'UTF-8'}</td></tr>
+      {/foreach}
+    </tbody>
+  </table>
+</div>
+{if !empty($sp_rows)}
+  <div class="panel">
+    <div class="panel-heading">{$sp_label_title|escape:'html':'UTF-8'}</div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{$sp_label_date|escape:'html':'UTF-8'}</th>
+          <th>{$sp_label_reason|escape:'html':'UTF-8'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$sp_rows item=row}
+          <tr>
+            <td>{$row.blocked_at|escape:'html':'UTF-8'}</td>
+            <td>{$row.reason|escape:'html':'UTF-8'}</td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
 {/if}

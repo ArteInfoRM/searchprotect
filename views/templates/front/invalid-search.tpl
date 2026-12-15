@@ -27,7 +27,7 @@
 </head>
 <body>
   <main aria-labelledby="searchprotect-title">
-    <p class="status">400</p>
+    <p class="status">{$searchprotect_status|intval}</p>
     <h1 id="searchprotect-title">{$searchprotect_title|escape:'html':'UTF-8'}</h1>
     <p class="message">{$searchprotect_message|escape:'html':'UTF-8'}</p>
     <a href="{$searchprotect_home_url|escape:'html':'UTF-8'}">{$searchprotect_home_label|escape:'html':'UTF-8'}</a>

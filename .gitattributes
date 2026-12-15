@@ -21,7 +21,7 @@
 .gitignore export-ignore
 .gitattributes export-ignore
 .editorconfig export-ignore
-/tests/ export-ignore
+/tests export-ignore
 /.github/ export-ignore
 /phpunit.xml.dist export-ignore
 /build.sh export-ignore

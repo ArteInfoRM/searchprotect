@@ -117,6 +117,18 @@
 <p>All notable changes to <strong>SearchProtect</strong> are documented in this file.</p>
 <p>The format follows <a href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <hr>
+<h2>[1.2.0] - 2026-12-15</h2>
+<h3>Added</h3>
+<ul>
+<li>Repair multilingual search terms in alternate and canonical URLs, with independent removal and noindex settings.</li>
+<li>Check page numbers, page sizes, duplicate keys, nested entities, sort format and word counts on native and IQIT search pages.</li>
+<li>Add observation mode, shop-specific daily counters and an optional per-minute client limit.</li>
+<li>Register the template hook during the 1.2.0 upgrade. Support PrestaShop 1.7.8 / 8.x / 9.x.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Redact new legacy database entries and isolate file-based IP blocks by shop. Existing rows are preserved.</li>
+</ul>
 <h2>[1.1.0] - 2026-12-14</h2>
 <ul>
 <li>Add an optional shop-specific redirect from validated native search pages to Motive Commerce Search, with automatic language detection and native fallback.</li>

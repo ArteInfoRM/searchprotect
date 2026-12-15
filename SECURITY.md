@@ -11,7 +11,7 @@ If credentials are necessary, follow https://www.tecnoacquisti.com/it/content/19
 
 ## Updates and support status
 
-Use the latest release in the 1.1 line. No separate backport policy is currently documented for older patches. Supported versions are PrestaShop 1.7.8 / 8.x / 9.x with PHP 7.4+ as permitted by the core.
+Use the latest published release. No separate backport policy is currently documented for older patches. Supported versions are PrestaShop 1.7.8 / 8.x / 9.x with PHP 7.4+ as permitted by the core.
 Compatibility does not imply upstream security support for those platforms.
 A fixed security support end date has not been established for this legacy
 module; contact the maintainer for current support information. This document
@@ -27,10 +27,7 @@ separate matters.
 
 Protect PrestaShop's var directory from public access at the web server layer,
 including Nginx. The block file contains IP addresses and expiry timestamps.
-Optional database logs contain IP addresses, time, reason and up to 500 search
-characters; invalid non-string inputs use a fixed placeholder. Logging is on
-by default and has no automatic retention purge. Merchants must configure
-appropriate retention and restrict database/back-office access, or disable logging.
+From version 1.2.0, new legacy database events retain the reason and timestamp with redacted IP and query fields. Old rows remain untouched and may contain personal data. Configure retention and restrict access. Separate daily counters contain aggregate reasons. Optional minute buckets use rotating keyed hashes for client addresses. Cache files are shop-specific and local to one server. Stale data is replaced when a bucket is next written. After upgrades, the old shared block file is ignored and can still contain IP addresses.
 
 Configure trusted proxies correctly: client IP resolution depends on PrestaShop.
 Shared IP addresses can cause legitimate customers to share a temporary block.

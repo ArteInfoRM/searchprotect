@@ -65,3 +65,37 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_16de203751c26c6b5b7e041fadb52
 $_MODULE['<{searchprotect}prestashop>searchprotect_d1da481a2f6868f880b56a3b93c6b81b'] = 'Mantieni la ricerca nativa';
 
 $_MODULE['<{searchprotect}prestashop>searchprotect_226a1501bb7c09541338dfd412f40911'] = 'Reindirizza a Motive Commerce Search';
+
+$_MODULE['<{searchprotect}prestashop>searchprotect_1582b03f50ba43af79e88ba8ae54db87'] = 'Troppe ricerche. Attendi un minuto.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_c528ef24289ccad138964e34ce11deac'] = 'Valore %s non valido. Inserisci un numero tra %d e %d.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3dd5de9a430be7d8d64c2552b42e8478'] = 'Inserisci quantità distinte entro il massimo, separate da virgole senza spazi.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_a811dfd99788c04a6b034d5458daf963'] = 'Opzione non valida.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e7822e0091bbc7a8933ddf6c0e537260'] = 'Abilita le statistiche per usare la modalità di osservazione.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_0bf939fb6c0b6e0b75add676bc44cc1d'] = 'Non è stato possibile salvare alcune impostazioni.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_2826348b130302a10b8d9032d37b64c3'] = 'Numero massimo di parametri page incorporati nel testo cercato';
+$_MODULE['<{searchprotect}prestashop>searchprotect_1981f2e9d083250066eb41cec4d1a44d'] = 'Mantieni i link originali';
+$_MODULE['<{searchprotect}prestashop>searchprotect_6a346ddb2e06c83fcb0d55a7f9f4203f'] = 'Conserva il termine di ricerca originale';
+$_MODULE['<{searchprotect}prestashop>searchprotect_66323eb5aed301dff73419f2a387915f'] = 'Rimuovi nelle pagine di ricerca';
+$_MODULE['<{searchprotect}prestashop>searchprotect_975256a9fb67ee3a6f056a9e747e6c22'] = 'Paginazione e limiti delle ricerche';
+$_MODULE['<{searchprotect}prestashop>searchprotect_f8cae43e147592d0582b39b403a3fb24'] = 'Controlli aggiuntivi per ricerca nativa e IQIT';
+$_MODULE['<{searchprotect}prestashop>searchprotect_b9f5c797ebbf55adccdd8539a65a0241'] = 'Disattivati';
+$_MODULE['<{searchprotect}prestashop>searchprotect_8445b549d2c5fd29495d2f17b006add2'] = 'Solo osservazione';
+$_MODULE['<{searchprotect}prestashop>searchprotect_0a43803be6300bc35a07ab0417d35880'] = 'Applica i limiti';
+$_MODULE['<{searchprotect}prestashop>searchprotect_9293b19ed9e128a0df000ce77863105e'] = 'Numero massimo di pagina';
+$_MODULE['<{searchprotect}prestashop>searchprotect_48e85af34636529b275c99c7f6873e21'] = 'Risultati massimi per pagina';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3401d3e0abe60156643aa7692b6ed379'] = 'Quantità consentite per pagina';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e77e28ae5e60e878f10a92cb5306605b'] = 'Includi le quantità disponibili nel tema. Esempio 12,24,36';
+$_MODULE['<{searchprotect}prestashop>searchprotect_7a7ae19170c88fcc9acc6098e57c2476'] = 'Numero massimo di parole (0 per disattivare)';
+$_MODULE['<{searchprotect}prestashop>searchprotect_1d481c1979da24577e7c84d8f0cc0b11'] = 'Richieste per IP al minuto (0 per disattivare)';
+$_MODULE['<{searchprotect}prestashop>searchprotect_189f6a8e7ff5d41dae791e8e9caa2c8f'] = 'Include AJAX. Verifica le impostazioni del proxy prima di attivare il limite.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_5eaabbc577b926f8c9fd0ae044805c21'] = 'Rifiuta le entità HTML annidate';
+$_MODULE['<{searchprotect}prestashop>searchprotect_bae17d016a6cfeacbc952cb35fc49fbe'] = 'Verifica il formato di ordinamento';
+$_MODULE['<{searchprotect}prestashop>searchprotect_b5d5f8f3c99e5e99715a42cb214b2c11'] = 'SEO delle pagine di ricerca';
+$_MODULE['<{searchprotect}prestashop>searchprotect_9a46bb0331fe9a58681a49f243df01d7'] = 'Link alle lingue alternative (hreflang)';
+$_MODULE['<{searchprotect}prestashop>searchprotect_7ff1a40d93ecb515515f3a612384fc61'] = 'Link canonico';
+$_MODULE['<{searchprotect}prestashop>searchprotect_d9d2018868f9d341c6242289e5a82c52'] = 'Richiedi noindex per le pagine di ricerca';
+$_MODULE['<{searchprotect}prestashop>searchprotect_9a87a04e338d67bad73f36c3c10a2bef'] = 'Statistiche e diagnostica';
+$_MODULE['<{searchprotect}prestashop>searchprotect_489357ff6f2b705bdccacf45b740e9af'] = 'Raccogli i contatori giornalieri per negozio';
+$_MODULE['<{searchprotect}prestashop>searchprotect_41af08f49a28ceb96eb4f3a22ff144c3'] = 'Oggi (UTC), negozio corrente';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e8ba73894866cb37d3011b2ef8bb5ff2'] = 'Nessun evento registrato oggi.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_21e41c27fffed2477580858c9d8bd544'] = 'Ultimi 100 eventi delle regole preesistenti';
