@@ -115,6 +115,8 @@
     <div class="generated-note">Generated from the Markdown source included with the module.</div>
 <h1>SearchProtect</h1>
 <p>SearchProtect by Tecnoacquisti.com® protects storefront search and preserves multilingual search terms in alternate links. The module supports PrestaShop 1.7.8 / 8.x / 9.x.</p>
+<h2>Languages</h2>
+<p>The storefront messages and module settings include German, English, Spanish, French, Italian, Dutch, Polish, Portuguese and Romanian. The back office translates event descriptions when it displays them. Stored event codes remain stable across language changes.</p>
 <h2>Search SEO</h2>
 <p>On native search and IQIT Search listings, the module uses <code>actionFrontControllerSetVariables</code> to repair alternate and canonical URLs before Smarty renders the page. A term such as <code>NIÑOS</code> should remain the same after a round trip between languages. See <a href="https://github.com/PrestaShop/PrestaShop/issues/43945">PrestaShop issue #43945</a>.</p>
 <p>Each link type can be left unchanged, repaired (default), or removed on search pages. Repairs only replace a recognized HTML-encoded copy of the original GET value. The module preserves the route, language, other parameters and fragment. The language switcher stays available. The separate noindex option defaults to enabled. Themes may omit the canonical link on noindex pages. Turn noindex off to leave the original robots policy in place.</p>

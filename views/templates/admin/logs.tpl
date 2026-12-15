@@ -10,8 +10,8 @@
   <div class="panel-heading">{$sp_today|escape:'html':'UTF-8'}</div>
   <table class="table">
     <tbody>
-      {foreach from=$sp_counts key=reason item=total}
-        <tr><th scope="row">{$reason|escape:'html':'UTF-8'}</th><td>{$total|intval}</td></tr>
+      {foreach from=$sp_counts item=counter}
+        <tr><th scope="row">{$counter.label|escape:'html':'UTF-8'}</th><td>{$counter.total|intval}</td></tr>
       {foreachelse}
         <tr><td>{$sp_none|escape:'html':'UTF-8'}</td></tr>
       {/foreach}

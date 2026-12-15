@@ -2,6 +2,10 @@
 
 SearchProtect by Tecnoacquisti.com® protects storefront search and preserves multilingual search terms in alternate links. The module supports PrestaShop 1.7.8 / 8.x / 9.x.
 
+## Languages
+
+The storefront messages and module settings include German, English, Spanish, French, Italian, Dutch, Polish, Portuguese and Romanian. The back office translates event descriptions when it displays them. Stored event codes remain stable across language changes.
+
 ## Search SEO
 
 On native search and IQIT Search listings, the module uses `actionFrontControllerSetVariables` to repair alternate and canonical URLs before Smarty renders the page. A term such as `NIÑOS` should remain the same after a round trip between languages. See [PrestaShop issue #43945](https://github.com/PrestaShop/PrestaShop/issues/43945).

@@ -7,7 +7,7 @@
  * @copyright 2026 Tecnoacquisti.com - Arte e Informatica di Loris Modena e c. s.a.s.
  * @license   MIT
  *
- * @version   1.2.0
+ * @version   1.2.1
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -31,7 +31,7 @@ class SearchProtect extends Module
     {
         $this->name = 'searchprotect';
         $this->tab = 'others';
-        $this->version = '1.2.0';
+        $this->version = '1.2.1';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -609,7 +609,7 @@ class SearchProtect extends Module
         header('Retry-After: ' . (int) Configuration::get('SP_BLOCK_DURATION'));
 
         header('Content-Type: text/plain; charset=utf-8');
-        echo $statusCode . ' - Request blocked by SearchProtect (' . htmlspecialchars($reason) . ')';
+        echo $statusCode . ' - ' . $this->l('Request blocked by SearchProtect.') . ' (' . $this->reasonLabel($reason) . ')';
         exit;
     }
 
@@ -675,6 +675,20 @@ class SearchProtect extends Module
         ];
     }
 
+    private function limitLabels()
+    {
+        return [
+            'SP_MAX_LENGTH' => $this->l('Max query length (chars)'),
+            'SP_MAX_AMPS' => $this->l('Max &amp; occurrences'),
+            'SP_MAX_PAGES' => $this->l('Max embedded page parameters in the search term'),
+            'SP_BLOCK_DURATION' => $this->l('IP block duration (seconds)'),
+            'SP_PAGE_LIMIT' => $this->l('Highest search page'),
+            'SP_SIZE_LIMIT' => $this->l('Maximum results per page'),
+            'SP_WORDS' => $this->l('Maximum search words (0 disables)'),
+            'SP_RATE' => $this->l('Requests per IP per minute (0 disables)'),
+        ];
+    }
+
     private function postProcess()
     {
         $values = [];
@@ -682,7 +696,7 @@ class SearchProtect extends Module
             $value = Tools::getValue($name);
             if (!is_string($value) || !preg_match('/^(0|[1-9]\d{0,4})$/D', $value)
                 || (int) $value < $range[0] || (int) $value > $range[1]) {
-                return $this->displayError(sprintf($this->l('Invalid %s. Enter a number between %d and %d.'), $name, $range[0], $range[1]));
+                return $this->displayError(sprintf($this->l('Invalid %s. Enter a number between %d and %d.'), $this->limitLabels()[$name], $range[0], $range[1]));
             }
             $values[$name] = (int) $value;
         }
@@ -742,6 +756,7 @@ class SearchProtect extends Module
 
     private function renderConfigForm()
     {
+        $labels = $this->limitLabels();
         $fieldsForm = [
             'form' => [
                 'legend' => [
@@ -765,28 +780,28 @@ class SearchProtect extends Module
                     ],
                     [
                         'type' => 'text',
-                        'label' => $this->l('Max query length (chars)'),
+                        'label' => $labels['SP_MAX_LENGTH'],
                         'name' => 'SP_MAX_LENGTH',
                         'required' => true,
                         'desc' => $this->l('Queries longer than this will be blocked. Recommended: 100.'),
                     ],
                     [
                         'type' => 'text',
-                        'label' => $this->l('Max &amp; occurrences'),
+                        'label' => $labels['SP_MAX_AMPS'],
                         'name' => 'SP_MAX_AMPS',
                         'required' => true,
                         'desc' => $this->l('Blocks queries with repeated &amp; encoding (DoS pattern). Recommended: 5.'),
                     ],
                     [
                         'type' => 'text',
-                        'label' => $this->l('Max embedded page parameters in the search term'),
+                        'label' => $labels['SP_MAX_PAGES'],
                         'name' => 'SP_MAX_PAGES',
                         'required' => true,
                         'desc' => $this->l('Blocks repeated ?page= injection. Recommended: 3.'),
                     ],
                     [
                         'type' => 'text',
-                        'label' => $this->l('IP block duration (seconds)'),
+                        'label' => $labels['SP_BLOCK_DURATION'],
                         'name' => 'SP_BLOCK_DURATION',
                         'required' => true,
                         'desc' => $this->l('How long to block an offending IP. Default: 3600 (1 hour).'),
@@ -842,11 +857,11 @@ class SearchProtect extends Module
                         'monitor' => $this->l('Observe only'),
                         'enforce' => $this->l('Enforce limits'),
                     ]),
-                    $this->field('SP_PAGE_LIMIT', $this->l('Highest search page')),
-                    $this->field('SP_SIZE_LIMIT', $this->l('Maximum results per page')),
+                    $this->field('SP_PAGE_LIMIT', $labels['SP_PAGE_LIMIT']),
+                    $this->field('SP_SIZE_LIMIT', $labels['SP_SIZE_LIMIT']),
                     $this->field('SP_SIZES', $this->l('Allowed page sizes'), $this->l('Include the sizes offered by your theme. Example: 12,24,36')),
-                    $this->field('SP_WORDS', $this->l('Maximum search words (0 disables)')),
-                    $this->field('SP_RATE', $this->l('Requests per IP per minute (0 disables)'), $this->l('Includes AJAX. Check proxy settings before enabling.')),
+                    $this->field('SP_WORDS', $labels['SP_WORDS']),
+                    $this->field('SP_RATE', $labels['SP_RATE'], $this->l('Includes AJAX. Check proxy settings before enabling.')),
                     $this->selectField('SP_ENTITIES', $this->l('Reject nested HTML entities'), $yesNo),
                     $this->selectField('SP_SORT_CHECK', $this->l('Validate sort order format'), $yesNo),
                 ],
@@ -879,6 +894,68 @@ class SearchProtect extends Module
         return $helper->generateForm($forms);
     }
 
+    private function reasonLabel($code)
+    {
+        switch ($code) {
+            case 'invalid_query_type':
+                return $this->l('Invalid search parameter type');
+            case 'invalid_search_text':
+                return $this->l('Invalid search text');
+            case 'query_too_long':
+                return $this->l('Search term too long');
+            case 'amp_flood':
+                return $this->l('Too many encoded ampersands');
+            case 'page_injection':
+                return $this->l('Repeated page parameters');
+            case 'querystring_too_long':
+                return $this->l('Query string too long');
+            case 'encoding_abuse':
+                return $this->l('Repeated URL encoding');
+            case 'iqit_amp_page_combo':
+                return $this->l('Encoded ampersands in paginated IQIT search');
+            case 'ip_blocked':
+                return $this->l('IP address temporarily blocked');
+            case 'duplicate_parameter':
+                return $this->l('Duplicate or ambiguous parameter');
+            case 'invalid_pagination':
+                return $this->l('Invalid pagination');
+            case 'page_limit':
+                return $this->l('Page limit exceeded');
+            case 'page_size':
+                return $this->l('Unsupported page size');
+            case 'invalid_order':
+                return $this->l('Invalid sort order');
+            case 'nested_entity':
+                return $this->l('Nested HTML entities');
+            case 'nested_page':
+                return $this->l('Page parameter in search term');
+            case 'word_limit':
+                return $this->l('Too many search words');
+            case 'rate_limit':
+                return $this->l('Request rate exceeded');
+            default:
+                return $this->l('Other event');
+        }
+    }
+
+    private function counterLabel($key)
+    {
+        if ($key === 'hreflang_repaired') {
+            return $this->l('Pages with corrected hreflang links');
+        }
+        if ($key === 'blocked_ip') {
+            return $this->reasonLabel('ip_blocked');
+        }
+        if (strpos($key, 'observed_') === 0) {
+            return $this->l('Observed') . ' - ' . $this->reasonLabel(substr($key, 9));
+        }
+        if (strpos($key, 'blocked_') === 0) {
+            return $this->l('Blocked') . ' - ' . $this->reasonLabel(substr($key, 8));
+        }
+
+        return $this->l('Other event');
+    }
+
     private function renderLogTable()
     {
         $rows = Shop::isFeatureActive() ? [] : Db::getInstance()->executeS(
@@ -887,9 +964,17 @@ class SearchProtect extends Module
              LIMIT 100'
         );
 
+        $counts = [];
+        foreach ($this->counters()->today() as $key => $total) {
+            $counts[] = ['label' => $this->counterLabel($key), 'total' => (int) $total];
+        }
+        foreach ($rows as $index => $row) {
+            $rows[$index]['reason'] = $this->reasonLabel($row['reason']);
+        }
+
         $this->context->smarty->assign([
             'sp_rows' => $rows,
-            'sp_counts' => $this->counters()->today(),
+            'sp_counts' => $counts,
             'sp_today' => $this->l('Today (UTC), current shop'),
             'sp_none' => $this->l('No events recorded today.'),
             'sp_label_title' => $this->l('Last 100 legacy rule events'),

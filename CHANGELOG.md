@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.1] - 2026-12-15
+
+### Fixed
+
+- Align German, English, Spanish, French, Italian, Dutch, Polish, Portuguese and Romanian translations for PrestaShop 1.7.8 / 8.x / 9.x.
+- Localize block messages, event reasons, daily counters and validation field names while preserving stored event codes.
+- Remove unused translations and check catalog coverage and format placeholders in regression tests.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added

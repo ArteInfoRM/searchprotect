@@ -16,17 +16,27 @@ global $_MODULE;
 $_MODULE = [];
 $_MODULE['<{searchprotect}prestashop>searchprotect_fa2b150d92346f2ac2273a3034e10ce0'] = 'Search Protect';
 $_MODULE['<{searchprotect}prestashop>searchprotect_fade827e0c373c437207ee6268227ead'] = 'Blocca query di ricerca malformate o troppo lunghe per prevenire attacchi DoS su MariaDB.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_bf19c33ddba7844c76a4aedeb64668dd'] = 'La lunghezza massima della query deve essere compresa tra 10 e 2000.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_de506dcedbe68a9fd6925f10646d6594'] = 'Il numero massimo di & deve essere compreso tra 1 e 100.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_2879ba8c8ea279d9b0fc0cd484fe74f1'] = 'Il numero massimo di ?page= deve essere compreso tra 1 e 50.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_ffd00d70282cd23caa37e19ed230b339'] = 'La durata del blocco deve essere compresa tra 60 e 86400 secondi.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_1582b03f50ba43af79e88ba8ae54db87'] = 'Troppe ricerche. Attendi un minuto.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e94181e13452968146a1987ce5fe6513'] = 'La ricerca non è valida.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e86703e4e99a3afc1b01db90ed3a4ace'] = 'Torna alla homepage e prova una nuova ricerca.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_82ada3ecfa7c9965b4cee97b53f5e807'] = 'Torna alla homepage';
+$_MODULE['<{searchprotect}prestashop>searchprotect_6e8f59a55b11f7a1c95a6e521dec7c27'] = 'Richiesta bloccata da SearchProtect.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_c528ef24289ccad138964e34ce11deac'] = 'Valore %s non valido. Inserisci un numero tra %d e %d.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3dd5de9a430be7d8d64c2552b42e8478'] = 'Inserisci quantità distinte entro il massimo, separate da virgole senza spazi.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_a811dfd99788c04a6b034d5458daf963'] = 'Opzione non valida.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e7822e0091bbc7a8933ddf6c0e537260'] = 'Abilita le statistiche per usare la modalità di osservazione.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_0bf939fb6c0b6e0b75add676bc44cc1d'] = 'Non è stato possibile salvare alcune impostazioni.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_9a7e58ee13cb727cb7c4acc68f4cafe5'] = 'Impostazioni salvate.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_f52299428e080343f571f7795bbeb884'] = 'Regole di protezione';
+$_MODULE['<{searchprotect}prestashop>searchprotect_5aa616d3a974a97caae69646e33ada88'] = 'Ricerca nel front office';
+$_MODULE['<{searchprotect}prestashop>searchprotect_16de203751c26c6b5b7e041fadb527bb'] = 'Le ricerche valide vengono reindirizzate solo se il servizio è configurato per la lingua corrente.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_d1da481a2f6868f880b56a3b93c6b81b'] = 'Mantieni la ricerca nativa';
+$_MODULE['<{searchprotect}prestashop>searchprotect_226a1501bb7c09541338dfd412f40911'] = 'Reindirizza a Motive Commerce Search';
 $_MODULE['<{searchprotect}prestashop>searchprotect_3af74250eda4f2cf8fc756842a897136'] = 'Lunghezza massima query (caratteri)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_c04ff056933f62b62ade8a8a6814bbaf'] = 'Le query più lunghe di questo valore saranno bloccate. Consigliato: 100.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_3fb9fceb0a504891cf29b7965cfa4728'] = 'Occorrenze massime di &';
 $_MODULE['<{searchprotect}prestashop>searchprotect_d4252ec713a1efaafb7e736f990fdce3'] = 'Blocca le query con codifica & ripetuta (schema DoS). Consigliato: 5.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_163a953f8d4a8110eb0959fb2825b0a1'] = 'Occorrenze massime di ?page=';
+$_MODULE['<{searchprotect}prestashop>searchprotect_2826348b130302a10b8d9032d37b64c3'] = 'Numero massimo di parametri page incorporati nel testo cercato';
 $_MODULE['<{searchprotect}prestashop>searchprotect_89c6f1ed277c210229f84b02e9422356'] = 'Blocca iniezioni ?page= ripetute. Consigliato: 3.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_677a741921fcb9cafcd1b516f643a64f'] = 'Durata blocco IP (secondi)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_ff3e8abd787060e19248da933d51d889'] = 'Per quanto tempo bloccare un IP offensivo. Predefinito: 3600 (1 ora).';
@@ -34,45 +44,6 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_c218ee1f0300a1c69a0f97d6d2872
 $_MODULE['<{searchprotect}prestashop>searchprotect_93cba07454f06a4a960172bbd6e2a435'] = 'Sì';
 $_MODULE['<{searchprotect}prestashop>searchprotect_bafd7322c6e97d25b6299b5d6fe8920b'] = 'No';
 $_MODULE['<{searchprotect}prestashop>searchprotect_c9cc8cce247e49bae79f15173ce97354'] = 'Salva';
-$_MODULE['<{searchprotect}prestashop>searchprotect_1989b20b0791aa82dc5e0d6ce60f400d'] = 'Ultime 100 richieste bloccate';
-$_MODULE['<{searchprotect}prestashop>searchprotect_ac9e63f88dcb464b7fce17f1745043ef'] = 'Nessun attacco registrato.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_44749712dbec183e983dcd78a7736c41'] = 'Data';
-$_MODULE['<{searchprotect}prestashop>searchprotect_a12a3079e14ced46e69ba52b8a90b21a'] = 'IP';
-$_MODULE['<{searchprotect}prestashop>searchprotect_fffcb4d1e12c96b2f571f77ad25878b8'] = 'Motivo';
-$_MODULE['<{searchprotect}prestashop>searchprotect_cf0f75226d64edb0e6f8d6546103aa0f'] = 'Query (troncata)';
-$_MODULE['<{searchprotect}prestashop>copyright_948a2e3548aaf7f9941a3192fa607d51'] = 'Crediti';
-$_MODULE['<{searchprotect}prestashop>copyright_f32af624cf9b69880166c492757ea91c'] = 'Moduli PrestaShop';
-$_MODULE['<{searchprotect}prestashop>copyright_bb0753bfcd40d437efac5cad0b16eee4'] = 'Forniamo soluzioni personalizzate per aiutarti a sviluppare la tua attività online';
-$_MODULE['<{searchprotect}prestashop>copyright_2434b895cd68fd06b5db048941cc503a'] = 'Tecnoacquisti.com® aiuta le aziende a vendere i propri prodotti online con sistemi moderni e affidabili.';
-$_MODULE['<{searchprotect}prestashop>copyright_4c4e11b55bcd88ee46b8196d78f6e023'] = 'Siamo partner PrestaShop e sviluppiamo moduli, servizi e soluzioni per ogni tua esigenza.';
-$_MODULE['<{searchprotect}prestashop>copyright_1741ec6ed69cf571adac9eeb641c4f87'] = 'Assistenza';
-$_MODULE['<{searchprotect}prestashop>copyright_04a14c4bfab97f16089cde138d3b9476'] = 'Check-up';
-$_MODULE['<{searchprotect}prestashop>copyright_affa9089ac0a7a008631522d445df967'] = 'Hosting PrestaShop';
-$_MODULE['<{searchprotect}prestashop>copyright_fd22b349b10c8a5c59ec7d07450e6840'] = 'Tecnoacquisti.com® è un marchio registrato di Arte e Informatica';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_e94181e13452968146a1987ce5fe6513'] = 'La ricerca non è valida.';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_e86703e4e99a3afc1b01db90ed3a4ace'] = 'Torna alla homepage e prova una nuova ricerca.';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_82ada3ecfa7c9965b4cee97b53f5e807'] = 'Torna alla homepage';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_f3981b1e476c2b578f405fb8ec572382'] = 'Motore di ricerca non valido.';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_5aa616d3a974a97caae69646e33ada88'] = 'Ricerca nel front office';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_16de203751c26c6b5b7e041fadb527bb'] = 'Le ricerche valide vengono reindirizzate solo se il servizio è configurato per la lingua corrente.';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_d1da481a2f6868f880b56a3b93c6b81b'] = 'Mantieni la ricerca nativa';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_226a1501bb7c09541338dfd412f40911'] = 'Reindirizza a Motive Commerce Search';
-
-$_MODULE['<{searchprotect}prestashop>searchprotect_1582b03f50ba43af79e88ba8ae54db87'] = 'Troppe ricerche. Attendi un minuto.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_c528ef24289ccad138964e34ce11deac'] = 'Valore %s non valido. Inserisci un numero tra %d e %d.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_3dd5de9a430be7d8d64c2552b42e8478'] = 'Inserisci quantità distinte entro il massimo, separate da virgole senza spazi.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_a811dfd99788c04a6b034d5458daf963'] = 'Opzione non valida.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_e7822e0091bbc7a8933ddf6c0e537260'] = 'Abilita le statistiche per usare la modalità di osservazione.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_0bf939fb6c0b6e0b75add676bc44cc1d'] = 'Non è stato possibile salvare alcune impostazioni.';
-$_MODULE['<{searchprotect}prestashop>searchprotect_2826348b130302a10b8d9032d37b64c3'] = 'Numero massimo di parametri page incorporati nel testo cercato';
 $_MODULE['<{searchprotect}prestashop>searchprotect_1981f2e9d083250066eb41cec4d1a44d'] = 'Mantieni i link originali';
 $_MODULE['<{searchprotect}prestashop>searchprotect_6a346ddb2e06c83fcb0d55a7f9f4203f'] = 'Conserva il termine di ricerca originale';
 $_MODULE['<{searchprotect}prestashop>searchprotect_66323eb5aed301dff73419f2a387915f'] = 'Rimuovi nelle pagine di ricerca';
@@ -96,6 +67,39 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_7ff1a40d93ecb515515f3a612384f
 $_MODULE['<{searchprotect}prestashop>searchprotect_d9d2018868f9d341c6242289e5a82c52'] = 'Richiedi noindex per le pagine di ricerca';
 $_MODULE['<{searchprotect}prestashop>searchprotect_9a87a04e338d67bad73f36c3c10a2bef'] = 'Statistiche e diagnostica';
 $_MODULE['<{searchprotect}prestashop>searchprotect_489357ff6f2b705bdccacf45b740e9af'] = 'Raccogli i contatori giornalieri per negozio';
+$_MODULE['<{searchprotect}prestashop>searchprotect_7f7d12071beefcd123a4868d3aa257b7'] = 'Tipo di parametro di ricerca non valido';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e225270ff084dc5a1d1d0b124f5aeb6b'] = 'Testo di ricerca non valido';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3a4354c72c4bcdb4ffd3285ba82d13aa'] = 'Termine di ricerca troppo lungo';
+$_MODULE['<{searchprotect}prestashop>searchprotect_79d0e88499f2f75e09844b9d0a80e0c3'] = 'Troppi caratteri & codificati';
+$_MODULE['<{searchprotect}prestashop>searchprotect_bb3b4135c22a791872c6a2a5c9fc7cf5'] = 'Parametri di pagina ripetuti';
+$_MODULE['<{searchprotect}prestashop>searchprotect_0fd25e18ec81e69c44f2d7dcd315d35e'] = 'Stringa di query troppo lunga';
+$_MODULE['<{searchprotect}prestashop>searchprotect_a1b00d90285853bcb31da9511e826874'] = 'Codifica URL ripetuta';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3ae7e8bb78ea9c68b1700c3ad868e832'] = 'Caratteri & codificati nella ricerca IQIT con paginazione';
+$_MODULE['<{searchprotect}prestashop>searchprotect_0019c5d06551e950302eaa705c93b5f7'] = 'Indirizzo IP temporaneamente bloccato';
+$_MODULE['<{searchprotect}prestashop>searchprotect_c6c8b93b413ce4eb9b848aae358d0f17'] = 'Parametro duplicato o ambiguo';
+$_MODULE['<{searchprotect}prestashop>searchprotect_3a97191ab58a8d5afc8573409a9f3c9d'] = 'Paginazione non valida';
+$_MODULE['<{searchprotect}prestashop>searchprotect_4754130248d806e0a5c47790e3f3579f'] = 'Limite di pagina superato';
+$_MODULE['<{searchprotect}prestashop>searchprotect_849b816b17a3711e35b0a20e190a3b13'] = 'Numero di risultati per pagina non consentito';
+$_MODULE['<{searchprotect}prestashop>searchprotect_21dbf8d1a9054135a7334b97eb3e5640'] = 'Ordinamento non valido';
+$_MODULE['<{searchprotect}prestashop>searchprotect_9fdd63ecdde9e0450f4126deed61b4a5'] = 'Entità HTML annidate';
+$_MODULE['<{searchprotect}prestashop>searchprotect_84f23045c1b40f2eec05c4e795a81565'] = 'Parametro di pagina nel termine di ricerca';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e22ca68c603680be3774e0ad3bed88e4'] = 'Troppe parole nella ricerca';
+$_MODULE['<{searchprotect}prestashop>searchprotect_24099bcbd3c94a3a884a84666e26ffec'] = 'Limite di richieste superato';
+$_MODULE['<{searchprotect}prestashop>searchprotect_22e8e3d9a6a4e67adf0128edf87c2e33'] = 'Altro evento';
+$_MODULE['<{searchprotect}prestashop>searchprotect_97aa903837caa4a7f05bfd3a029d1a4a'] = 'Pagine con link hreflang corretti';
+$_MODULE['<{searchprotect}prestashop>searchprotect_2da3c6ca43c45c02fd3fb51ffe4c66bc'] = 'Osservate';
+$_MODULE['<{searchprotect}prestashop>searchprotect_4ecc0d90eec1cea3e9db96583a1bb9c2'] = 'Bloccate';
 $_MODULE['<{searchprotect}prestashop>searchprotect_41af08f49a28ceb96eb4f3a22ff144c3'] = 'Oggi (UTC), negozio corrente';
 $_MODULE['<{searchprotect}prestashop>searchprotect_e8ba73894866cb37d3011b2ef8bb5ff2'] = 'Nessun evento registrato oggi.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_21e41c27fffed2477580858c9d8bd544'] = 'Ultimi 100 eventi delle regole preesistenti';
+$_MODULE['<{searchprotect}prestashop>searchprotect_44749712dbec183e983dcd78a7736c41'] = 'Data';
+$_MODULE['<{searchprotect}prestashop>searchprotect_fffcb4d1e12c96b2f571f77ad25878b8'] = 'Motivo';
+$_MODULE['<{searchprotect}prestashop>copyright_948a2e3548aaf7f9941a3192fa607d51'] = 'Crediti';
+$_MODULE['<{searchprotect}prestashop>copyright_f32af624cf9b69880166c492757ea91c'] = 'Moduli PrestaShop';
+$_MODULE['<{searchprotect}prestashop>copyright_bb0753bfcd40d437efac5cad0b16eee4'] = 'Forniamo soluzioni personalizzate per aiutarti a sviluppare la tua attività online';
+$_MODULE['<{searchprotect}prestashop>copyright_2434b895cd68fd06b5db048941cc503a'] = 'Tecnoacquisti.com® aiuta le aziende a vendere i propri prodotti online con sistemi moderni e affidabili.';
+$_MODULE['<{searchprotect}prestashop>copyright_df0ff47e8661d2fe25add2cdf30201a9'] = 'Siamo partner PrestaShop e sviluppiamo moduli, servizi e soluzioni per ogni tua esigenza.';
+$_MODULE['<{searchprotect}prestashop>copyright_1741ec6ed69cf571adac9eeb641c4f87'] = 'Assistenza';
+$_MODULE['<{searchprotect}prestashop>copyright_04a14c4bfab97f16089cde138d3b9476'] = 'Check-up';
+$_MODULE['<{searchprotect}prestashop>copyright_affa9089ac0a7a008631522d445df967'] = 'Hosting PrestaShop';
+$_MODULE['<{searchprotect}prestashop>copyright_349bd6326c26f67879c4ed8df89513eb'] = 'Tecnoacquisti.com® è un marchio registrato di Arte e Informatica';
