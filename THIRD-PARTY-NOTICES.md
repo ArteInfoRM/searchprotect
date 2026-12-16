@@ -1,6 +1,6 @@
 # Third-party notices
 
-The SearchProtect 1.2.0 source tree was reviewed for
+The SearchProtect 1.2.2 source tree was reviewed for
 bundled libraries, manifests, lockfiles, scripts, fonts and remote services.
 No separately identifiable third-party library is bundled. No Composer/npm
 installation is required. Original module code remains under the MIT license
@@ -17,10 +17,13 @@ in LICENSE; brand assets belong to Tecnoacquisti.com®.
 - Motive Commerce Search is optional and installed separately. When enabled
   and configured, the browser follows a redirect to the shop homepage with
   the search term in the `mot_q` parameter.
+- The optional Doofinder integration uses the search layer loaded by the merchant.
+  The layer can send search terms to Doofinder. Warehouse autocomplete suppression
+  uses the shop-provided jQuery API and IQIT Search when available.
 - MySQL/MariaDB: supplied and licensed by the hosting environment.
 
 These components are not copied into this ZIP and their licenses are not
 replaced by the module license. Installed versions must be inventoried and
-maintained separately for each shop. No outbound API calls, CDN scripts or
-telemetry were identified; documentation/support links are normal hyperlinks.
-The inventory is based on source review, not a proof of complete provenance.
+maintained separately for each shop. SearchProtect loads no external scripts
+and supplies no credentials to the search provider. The inventory reflects
+a review of the distributed source files.

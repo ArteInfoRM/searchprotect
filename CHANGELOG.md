@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.2] - 2026-12-16
+
+### Added
+
+- Add an optional Doofinder storefront integration for PrestaShop 1.7.8 / 8.x / 9.x. Keep the active layer open for matching searches and retain native and IQIT results as a fallback.
+- Optionally skip duplicate Warehouse IQIT autocomplete requests after Doofinder confirms the keyword. Register the media hook during installation and upgrade to 1.2.2.
+- Translate the provider settings into all nine supported languages.
+
 ## [1.2.1] - 2026-12-15
 
 ### Fixed

@@ -22,13 +22,22 @@ The additional rules run in `actionFrontControllerInitBefore` before listing que
 - New validation failures return HTTP 400 without temporarily blocking the visitor. AJAX requests receive a JSON error. The optional fixed-window IP limit defaults to zero (disabled). It counts search requests including AJAX and returns HTTP 429 until the next minute.
 - Daily UTC totals distinguish observed matches, rejections and pages with repaired alternate links. They use per-shop files on the local node under `var/cache`. Clearing this directory resets the totals. A write failure prevents local counting and rate limiting. The validation rules continue to run.
 
-## Upgrade from 1.1
+## Upgrading to 1.2.2
 
-Use the module manager upgrade action so the additional hook is registered. Existing settings remain in place. Review page sizes and limits in each shop. Test a valid search, language change, sorting and pagination before rollout. The module requires no core or theme override.
+Use the module manager upgrade action to register the storefront media hook. Existing settings remain in place. Review page sizes and limits in each shop. Test a valid search, language change, sorting and pagination before rollout. The module requires no core or theme override.
 
 ## Front-office search
 
 In **Configure → Front-office search**, select **Redirect to Motive Commerce Search** to send valid native search page visits to the current shop’s localized homepage with the `mot_q` keyword. The module checks the request and IP before issuing a temporary redirect. Existing installations default to native search. If Motive is inactive or unconfigured for the current language, native search remains available. POST, AJAX, JSON requests, tag-only searches and third-party controllers keep their existing behavior. Native pagination and sorting parameters are discarded.
+
+### Doofinder
+
+Select **Use the Doofinder layer with local fallback** under **Configure → Front-office search**. Enable the official `doofinder` module and configure its search input for each shop, language and device. The default provider remains native search. SearchProtect uses the layer already loaded by the shop and needs no Doofinder credentials or hard-coded layer ID.
+
+- When the layer is visible and has confirmed the exact term, submitting that search form keeps the shopper in Doofinder. Closing the layer restores local submission. If JavaScript or the layer is unavailable, the original form continues to work.
+- Direct, unpaginated native and IQIT keyword links still render the local results page. SearchProtect then sends the keyword to the visible search input when Doofinder is ready. This preserves a fallback and incurs the initial local search cost. Existing URL fragments, sorting, filters, pagination, POST and AJAX navigation are left alone.
+- **Skip duplicate IQIT suggestions when Doofinder is active** is optional and off by default. It targets Warehouse's same-origin IQIT jQuery autocomplete POST for the confirmed keyword, with exactly the standard three fields and ten results. Earlier requests, other payloads and unrelated widgets remain unchanged. If you also use IQIT suggestions as a fallback, include 10 in the allowed page sizes and check the maximum in each shop. The layer can receive browser queries directly. Server-side checks and counters cover requests reaching PrestaShop.
+- Before enabling this option across shops, check typing, Enter, Escape, mobile search, direct links and local fallback with the layer blocked. Themes with a custom search form or a different autocomplete API may need a separate adapter.
 
 ## Protection rules
 

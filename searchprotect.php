@@ -7,7 +7,7 @@
  * @copyright 2026 Tecnoacquisti.com - Arte e Informatica di Loris Modena e c. s.a.s.
  * @license   MIT
  *
- * @version   1.2.1
+ * @version   1.2.2
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -18,6 +18,7 @@ require_once __DIR__ . '/SearchProtectCounters.php';
 
 class SearchProtect extends Module
 {
+    private const SEARCH_DOOFINDER = 'doofinder';
     private const SEARCH_NATIVE = 'native';
     private const SEARCH_MOTIVE = 'motive';
     private const DEFAULT_MAX_LENGTH = 100;
@@ -31,7 +32,7 @@ class SearchProtect extends Module
     {
         $this->name = 'searchprotect';
         $this->tab = 'others';
-        $this->version = '1.2.1';
+        $this->version = '1.2.2';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -54,6 +55,7 @@ class SearchProtect extends Module
         return parent::install()
             && $this->registerHook('actionFrontControllerInitBefore')
             && $this->registerHook('actionFrontControllerSetVariables')
+            && $this->registerHook('actionFrontControllerSetMedia')
             && $this->installConfig()
             && $this->installDb();
     }
@@ -157,6 +159,7 @@ class SearchProtect extends Module
             'SP_NOINDEX' => 1,
             'SP_CANONICAL' => 'repair',
             'SP_STATS' => 1,
+            'SP_DF_SKIP_IQIT' => 0,
         ];
     }
 
@@ -368,17 +371,61 @@ class SearchProtect extends Module
     }
 
     /**
+     * Let the installed Doofinder script resolve the shop, language and device.
+     * Keep local results available if the browser cannot load the layer.
+     */
+    public function hookActionFrontControllerSetMedia()
+    {
+        if (Configuration::get('SP_SEARCH_PROVIDER') !== self::SEARCH_DOOFINDER
+            || !Module::isEnabled('doofinder')
+            || !$this->isSearchNavigationRequest()
+        ) {
+            return;
+        }
+
+        $controller = $this->context->controller;
+        $keyword = false;
+        if ($this->isListingSearch($controller)) {
+            $fields = array_intersect(SearchProtectPolicy::FIELDS, array_keys($_GET));
+            $term = $_GET['s'] ?? $_GET['search_query'] ?? null;
+            $keyword = count($fields) === 1 && is_string($term) && trim($term) !== ''
+                && preg_match('//u', $term) && !preg_match('/[\x00-\x1F\x7F<>]/', $term)
+                && !SearchProtectPolicy::ambiguous($_SERVER['QUERY_STRING'] ?? '')
+                && $this->validateQuery($term) === null;
+        }
+        Media::addJsDef([
+            'searchProtectDoofinder' => [
+                'openKeyword' => $keyword,
+                'skipIqit' => (bool) Configuration::get('SP_DF_SKIP_IQIT'),
+                'maxLength' => (int) Configuration::get('SP_MAX_LENGTH') ?: self::DEFAULT_MAX_LENGTH,
+            ],
+        ]);
+        $controller->registerJavascript(
+            'module-searchprotect-doofinder',
+            'modules/' . $this->name . '/views/js/doofinder.js',
+            ['position' => 'bottom', 'priority' => 150]
+        );
+    }
+
+    /**
+     * Exclude background requests and non-HTML navigation.
+     */
+    private function isSearchNavigationRequest()
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'
+            && !Tools::getValue('ajax')
+            && !Tools::getValue('instantSearch')
+            && !Tools::getValue('ajaxSearch')
+            && strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== 0
+            && stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') === false;
+    }
+
+    /**
      * Only replace full-page keyword searches and empty search pages.
      */
     private function isSearchNavigation()
     {
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
-            || Tools::getValue('ajax')
-            || Tools::getValue('instantSearch')
-            || Tools::getValue('ajaxSearch')
-            || strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') === 0
-            || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'json') !== false
-        ) {
+        if (!$this->isSearchNavigationRequest()) {
             return false;
         }
 
@@ -707,12 +754,12 @@ class SearchProtect extends Module
         }
         $modes = ['off', 'repair', 'remove'];
         $allowed = [
-            'SP_SEARCH_PROVIDER' => [self::SEARCH_NATIVE, self::SEARCH_MOTIVE],
+            'SP_SEARCH_PROVIDER' => [self::SEARCH_NATIVE, self::SEARCH_MOTIVE, self::SEARCH_DOOFINDER],
             'SP_MODE' => ['off', 'monitor', 'enforce'],
             'SP_HREFLANG' => $modes,
             'SP_CANONICAL' => $modes,
         ];
-        foreach (['SP_LOG_ENABLED', 'SP_ENTITIES', 'SP_SORT_CHECK', 'SP_NOINDEX', 'SP_STATS'] as $name) {
+        foreach (['SP_LOG_ENABLED', 'SP_ENTITIES', 'SP_SORT_CHECK', 'SP_NOINDEX', 'SP_STATS', 'SP_DF_SKIP_IQIT'] as $name) {
             $allowed[$name] = ['0', '1'];
         }
         foreach ($allowed as $name => $choices) {
@@ -757,6 +804,7 @@ class SearchProtect extends Module
     private function renderConfigForm()
     {
         $labels = $this->limitLabels();
+        $yesNo = [0 => $this->l('No'), 1 => $this->l('Yes')];
         $fieldsForm = [
             'form' => [
                 'legend' => [
@@ -768,16 +816,18 @@ class SearchProtect extends Module
                         'type' => 'select',
                         'name' => 'SP_SEARCH_PROVIDER',
                         'label' => $this->l('Front-office search'),
-                        'desc' => $this->l('Valid search pages redirect only when the provider is configured for the current language.'),
+                        'desc' => $this->l('Doofinder uses the active search layer. Motive redirects valid searches when configured for the current language.'),
                         'options' => [
                             'query' => [
                                 ['id' => self::SEARCH_NATIVE, 'name' => $this->l('Keep native search')],
+                                ['id' => self::SEARCH_DOOFINDER, 'name' => $this->l('Use the Doofinder layer with local fallback')],
                                 ['id' => self::SEARCH_MOTIVE, 'name' => $this->l('Redirect to Motive Commerce Search')],
                             ],
                             'id' => 'id',
                             'name' => 'name',
                         ],
                     ],
+                    $this->selectField('SP_DF_SKIP_IQIT', $this->l('Skip duplicate IQIT suggestions when Doofinder is active'), $yesNo),
                     [
                         'type' => 'text',
                         'label' => $labels['SP_MAX_LENGTH'],
@@ -841,7 +891,6 @@ class SearchProtect extends Module
         $helper->fields_value['SP_BLOCK_DURATION'] = Configuration::get('SP_BLOCK_DURATION');
         $helper->fields_value['SP_LOG_ENABLED'] = Configuration::get('SP_LOG_ENABLED');
 
-        $yesNo = [0 => $this->l('No'), 1 => $this->l('Yes')];
         $links = [
             'off' => $this->l('Keep the original links'),
             'repair' => $this->l('Preserve the original search term'),

@@ -29,7 +29,9 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_0bf939fb6c0b6e0b75add676bc44c
 $_MODULE['<{searchprotect}prestashop>searchprotect_9a7e58ee13cb727cb7c4acc68f4cafe5'] = 'Paramètres enregistrés.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_f52299428e080343f571f7795bbeb884'] = 'Règles de protection';
 $_MODULE['<{searchprotect}prestashop>searchprotect_5aa616d3a974a97caae69646e33ada88'] = 'Recherche en boutique';
-$_MODULE['<{searchprotect}prestashop>searchprotect_16de203751c26c6b5b7e041fadb527bb'] = 'Les recherches valides sont redirigées uniquement si le service est configuré pour la langue actuelle.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_dd731e6d6fd14c8f331f8b76aae40000'] = 'Doofinder utilise le panneau de recherche actif. Motive redirige les recherches valides si la langue actuelle est configurée.';
+$_MODULE['<{searchprotect}prestashop>searchprotect_1052a8186b87431abfe14cf5e0035979'] = 'Utiliser le panneau Doofinder avec la recherche locale en secours';
+$_MODULE['<{searchprotect}prestashop>searchprotect_e3f51b1ee5f02c29c91c44ffee0a7ac9'] = 'Éviter les suggestions en double d’IQIT lorsque Doofinder est actif';
 $_MODULE['<{searchprotect}prestashop>searchprotect_d1da481a2f6868f880b56a3b93c6b81b'] = 'Conserver la recherche native';
 $_MODULE['<{searchprotect}prestashop>searchprotect_226a1501bb7c09541338dfd412f40911'] = 'Rediriger vers Motive Commerce Search';
 $_MODULE['<{searchprotect}prestashop>searchprotect_3af74250eda4f2cf8fc756842a897136'] = 'Longueur maximale de requête (caractères)';
