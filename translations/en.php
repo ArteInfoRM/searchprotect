@@ -57,7 +57,7 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_0a43803be6300bc35a07ab0417d35
 $_MODULE['<{searchprotect}prestashop>searchprotect_9293b19ed9e128a0df000ce77863105e'] = 'Highest search page';
 $_MODULE['<{searchprotect}prestashop>searchprotect_48e85af34636529b275c99c7f6873e21'] = 'Maximum results per page';
 $_MODULE['<{searchprotect}prestashop>searchprotect_3401d3e0abe60156643aa7692b6ed379'] = 'Allowed page sizes';
-$_MODULE['<{searchprotect}prestashop>searchprotect_e77e28ae5e60e878f10a92cb5306605b'] = 'Include the sizes offered by your theme. Example: 12,24,36';
+$_MODULE['<{searchprotect}prestashop>searchprotect_148404646d49c0ed680d28abe76c1cf9'] = 'Include the sizes offered by your theme. Example: 10,12,24,36';
 $_MODULE['<{searchprotect}prestashop>searchprotect_7a7ae19170c88fcc9acc6098e57c2476'] = 'Maximum search words (0 disables)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_1d481c1979da24577e7c84d8f0cc0b11'] = 'Requests per IP per minute (0 disables)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_189f6a8e7ff5d41dae791e8e9caa2c8f'] = 'Includes AJAX. Check proxy settings before enabling.';

@@ -7,16 +7,45 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 define('_PS_VERSION_', '8.2.0');
-require dirname(__DIR__) . '/SearchProtectPolicy.php';
+class Module {}
 
-$options = [
-    'SP_PAGE_LIMIT' => 10,
-    'SP_SIZE_LIMIT' => 36,
-    'SP_SIZES' => '12,24,36',
-    'SP_SORT_CHECK' => 1,
-    'SP_WORDS' => 8,
-    'SP_ENTITIES' => 1,
-];
+class Configuration
+{
+    public static $settings = [];
+
+    public static function get($name)
+    {
+        return self::$settings[$name] ?? false;
+    }
+}
+
+require dirname(__DIR__) . '/searchprotect.php';
+
+$module = (new ReflectionClass(SearchProtect::class))->newInstanceWithoutConstructor();
+$method = new ReflectionMethod($module, 'options');
+if (PHP_VERSION_ID < 80100) {
+    $method->setAccessible(true);
+}
+$suggestions = ['s' => 'coffee', 'resultsPerPage' => '10', 'ajax' => 'true'];
+foreach ([10, 20, 24, 42] as $size) {
+    Configuration::$settings = ['PS_PRODUCTS_PER_PAGE' => $size];
+    $options = $method->invoke($module);
+    if ($options['SP_MODE'] !== 'enforce'
+        || $options['SP_SIZE_LIMIT'] !== max(36, $size)
+        || !SearchProtectPolicy::validSizes($options['SP_SIZES'], $options['SP_SIZE_LIMIT'])
+        || SearchProtectPolicy::check($suggestions, $options) !== null
+        || SearchProtectPolicy::check(['s' => 'coffee', 'resultsPerPage' => (string) $size], $options) !== null) {
+        throw new RuntimeException('Unexpected defaults for storefront size ' . $size);
+    }
+}
+foreach ([['SP_SIZES' => '12,24,36'], ['SP_SIZE_LIMIT' => 8]] as $settings) {
+    Configuration::$settings = $settings;
+    if (SearchProtectPolicy::check($suggestions, $method->invoke($module)) !== 'page_size') {
+        throw new RuntimeException('Saved restrictions must take precedence');
+    }
+}
+Configuration::$settings = [];
+$options = $method->invoke($module);
 $cases = [
     's=NI%C3%91OS&page=10&resultsPerPage=24&order=product.name.desc' => null,
     's=Dolce+%26+Gabbana' => null,

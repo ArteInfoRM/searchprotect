@@ -7,7 +7,7 @@
  * @copyright 2026 Tecnoacquisti.com - Arte e Informatica di Loris Modena e c. s.a.s.
  * @license   MIT
  *
- * @version   1.2.2
+ * @version   1.2.3
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -32,7 +32,7 @@ class SearchProtect extends Module
     {
         $this->name = 'searchprotect';
         $this->tab = 'others';
-        $this->version = '1.2.2';
+        $this->version = '1.2.3';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -141,7 +141,7 @@ class SearchProtect extends Module
     private function defaults()
     {
         $size = (int) Configuration::get('PS_PRODUCTS_PER_PAGE');
-        $sizes = [12, 24, 36];
+        $sizes = [10, 12, 24, 36];
         if ($size > 0 && $size <= 999 && !in_array($size, $sizes, true)) {
             $sizes[] = $size;
         }
@@ -908,7 +908,7 @@ class SearchProtect extends Module
                     ]),
                     $this->field('SP_PAGE_LIMIT', $labels['SP_PAGE_LIMIT']),
                     $this->field('SP_SIZE_LIMIT', $labels['SP_SIZE_LIMIT']),
-                    $this->field('SP_SIZES', $this->l('Allowed page sizes'), $this->l('Include the sizes offered by your theme. Example: 12,24,36')),
+                    $this->field('SP_SIZES', $this->l('Allowed page sizes'), $this->l('Include the sizes offered by your theme. Example: 10,12,24,36')),
                     $this->field('SP_WORDS', $labels['SP_WORDS']),
                     $this->field('SP_RATE', $labels['SP_RATE'], $this->l('Includes AJAX. Check proxy settings before enabling.')),
                     $this->selectField('SP_ENTITIES', $this->l('Reject nested HTML entities'), $yesNo),

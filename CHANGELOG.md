@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.3] - 2026-12-20
+
+### Fixed
+
+- Allow ten results per page by default so IQIT Search can show suggestions. Keep enforcement enabled and respect saved page sizes and limits.
+
 ## [1.2.2] - 2026-12-16
 
 ### Added

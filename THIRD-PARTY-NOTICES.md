@@ -1,6 +1,6 @@
 # Third-party notices
 
-The SearchProtect 1.2.2 source tree was reviewed for
+The SearchProtect 1.2.3 source tree was reviewed for
 bundled libraries, manifests, lockfiles, scripts, fonts and remote services.
 No separately identifiable third-party library is bundled. No Composer/npm
 installation is required. Original module code remains under the MIT license

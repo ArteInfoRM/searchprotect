@@ -124,11 +124,13 @@
 <p>The additional rules run in <code>actionFrontControllerInitBefore</code> before listing queries. They cover native and IQIT searches, including AJAX. Other modules and web server rules may run first.</p>
 <ul>
 <li>Choose <strong>Observe only</strong> to count matches before enforcement on a new shop. Existing protection rules remain active. <strong>Disabled</strong> turns off only the additional rules.</li>
-<li><strong>Enforce limits</strong> is the default. The highest page defaults to 10. Explicit page sizes default to 12, 24 and 36 plus the configured storefront default when applicable. Adjust the list and ceiling to match the theme. Higher pages and unsupported sizes return HTTP 400. The module does not hide pagination links or Show All controls.</li>
+<li><strong>Enforce limits</strong> is the default. The highest page defaults to 10. Explicit page sizes default to 10, 12, 24 and 36 plus the configured storefront default when applicable. Adjust the list and ceiling to match the theme. Higher pages and unsupported sizes return HTTP 400. The module does not hide pagination links or Show All controls.</li>
 <li>Duplicate parameters, ambiguous keys, nested page parameters and malformed pagination are rejected. The default word limit is eight. Nested entity detection and sort format checks can be switched off independently.</li>
 <li>New validation failures return HTTP 400 without temporarily blocking the visitor. AJAX requests receive a JSON error. The optional fixed-window IP limit defaults to zero (disabled). It counts search requests including AJAX and returns HTTP 429 until the next minute.</li>
 <li>Daily UTC totals distinguish observed matches, rejections and pages with repaired alternate links. They use per-shop files on the local node under <code>var/cache</code>. Clearing this directory resets the totals. A write failure prevents local counting and rate limiting. The validation rules continue to run.</li>
 </ul>
+<h2>Upgrading to 1.2.3</h2>
+<p>IQIT Search requests ten suggestions as you type. Earlier defaults rejected this request with HTTP 400 even when the full search returned the product. Shops using the defaults now accept ten results on both native and IQIT searches. Saved lists and ceilings remain unchanged. If you have saved a custom list, add 10 to <strong>Allowed page sizes</strong> and check that the maximum is at least 10 before testing autocomplete.</p>
 <h2>Upgrading to 1.2.2</h2>
 <p>Use the module manager upgrade action to register the storefront media hook. Existing settings remain in place. Review page sizes and limits in each shop. Test a valid search, language change, sorting and pagination before rollout. The module requires no core or theme override.</p>
 <h2>Front-office search</h2>

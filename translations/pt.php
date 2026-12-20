@@ -57,7 +57,7 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_0a43803be6300bc35a07ab0417d35
 $_MODULE['<{searchprotect}prestashop>searchprotect_9293b19ed9e128a0df000ce77863105e'] = 'Número máximo de página';
 $_MODULE['<{searchprotect}prestashop>searchprotect_48e85af34636529b275c99c7f6873e21'] = 'Máximo de resultados por página';
 $_MODULE['<{searchprotect}prestashop>searchprotect_3401d3e0abe60156643aa7692b6ed379'] = 'Quantidades permitidas por página';
-$_MODULE['<{searchprotect}prestashop>searchprotect_e77e28ae5e60e878f10a92cb5306605b'] = 'Inclua as quantidades disponíveis no tema. Exemplo 12,24,36';
+$_MODULE['<{searchprotect}prestashop>searchprotect_148404646d49c0ed680d28abe76c1cf9'] = 'Inclua as quantidades disponíveis no tema. Exemplo 10,12,24,36';
 $_MODULE['<{searchprotect}prestashop>searchprotect_7a7ae19170c88fcc9acc6098e57c2476'] = 'Máximo de palavras por pesquisa (0 para desativar)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_1d481c1979da24577e7c84d8f0cc0b11'] = 'Pedidos por IP por minuto (0 para desativar)';
 $_MODULE['<{searchprotect}prestashop>searchprotect_189f6a8e7ff5d41dae791e8e9caa2c8f'] = 'Inclui AJAX. Verifique as definições do proxy antes de ativar o limite.';
