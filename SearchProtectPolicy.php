@@ -25,13 +25,20 @@ class SearchProtectPolicy
     /**
      * PHP collapses repeated scalar keys. Inspect the wire format before using the parsed values.
      */
-    public static function ambiguous($raw)
+    public static function ambiguous($raw, $joli = false)
     {
+        $fields = self::FIELDS;
+        if ($joli) {
+            $fields[] = 'maxRows';
+        }
+        if ($joli === 'searchsuggestions') {
+            $fields[] = 'query';
+        }
         $seen = [];
         foreach (explode('&', $raw) as $pair) {
             $key = urldecode(explode('=', $pair, 2)[0]);
             $name = explode('[', $key, 2)[0];
-            if (!in_array($name, self::FIELDS, true)) {
+            if (!in_array($name, $fields, true)) {
                 continue;
             }
             if ($key !== $name || isset($seen[$name])) {

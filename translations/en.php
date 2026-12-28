@@ -50,7 +50,10 @@ $_MODULE['<{searchprotect}prestashop>searchprotect_1981f2e9d083250066eb41cec4d1a
 $_MODULE['<{searchprotect}prestashop>searchprotect_6a346ddb2e06c83fcb0d55a7f9f4203f'] = 'Preserve the original search term';
 $_MODULE['<{searchprotect}prestashop>searchprotect_66323eb5aed301dff73419f2a387915f'] = 'Remove on search pages';
 $_MODULE['<{searchprotect}prestashop>searchprotect_975256a9fb67ee3a6f056a9e747e6c22'] = 'Search pagination and request limits';
-$_MODULE['<{searchprotect}prestashop>searchprotect_f8cae43e147592d0582b39b403a3fb24'] = 'Additional checks for native and IQIT search';
+$_MODULE['<{searchprotect}prestashop>searchprotect_af8135d0ee0422956f6b5749a3351018'] = 'Additional checks for native search, IQIT and JoliSearch';
+$_MODULE['<{searchprotect}prestashop>searchprotect_616a7fb630ac552746b274f64dcfda3d'] = 'Identical JoliSearch requests per IP in 10 seconds (0 disables)';
+$_MODULE['<{searchprotect}prestashop>searchprotect_ade7f2297d0ab9437a8c181587a7c166'] = 'Repeated JoliSearch requests';
+$_MODULE['<{searchprotect}prestashop>searchprotect_fcda334e6599f6d260b09a1da2e3d556'] = 'Too many searches. Please wait 10 seconds.';
 $_MODULE['<{searchprotect}prestashop>searchprotect_b9f5c797ebbf55adccdd8539a65a0241'] = 'Disabled';
 $_MODULE['<{searchprotect}prestashop>searchprotect_8445b549d2c5fd29495d2f17b006add2'] = 'Observe only';
 $_MODULE['<{searchprotect}prestashop>searchprotect_0a43803be6300bc35a07ab0417d35880'] = 'Enforce limits';

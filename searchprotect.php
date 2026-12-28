@@ -7,7 +7,7 @@
  * @copyright 2026 Tecnoacquisti.com - Arte e Informatica di Loris Modena e c. s.a.s.
  * @license   MIT
  *
- * @version   1.2.3
+ * @version   1.2.4
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -32,7 +32,7 @@ class SearchProtect extends Module
     {
         $this->name = 'searchprotect';
         $this->tab = 'others';
-        $this->version = '1.2.3';
+        $this->version = '1.2.4';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -155,6 +155,7 @@ class SearchProtect extends Module
             'SP_ENTITIES' => 1,
             'SP_SORT_CHECK' => 1,
             'SP_RATE' => 0,
+            'SP_JOLI_REPEAT' => 5,
             'SP_HREFLANG' => 'repair',
             'SP_NOINDEX' => 1,
             'SP_CANONICAL' => 'repair',
@@ -189,7 +190,48 @@ class SearchProtect extends Module
         }
     }
 
-    private function checkListing($ip)
+    /** Recognize routed controllers and direct module links without changing SEO or redirects. */
+    private function joliSearchRoute($current, $controller, $uri)
+    {
+        if (is_a($current, 'AmbjolisearchJolisearchModuleFrontController')) {
+            return 'jolisearch';
+        }
+        if (is_a($current, 'AmbjolisearchSearchsuggestionsModuleFrontController')) {
+            return 'searchsuggestions';
+        }
+        if (preg_match('~/module/ambjolisearch/(jolisearch|searchsuggestions)/?$~iD', $uri, $matches)) {
+            return strtolower($matches[1]);
+        }
+        if (Tools::getValue('module') === 'ambjolisearch'
+            && in_array($controller, ['jolisearch', 'searchsuggestions'], true)) {
+            return $controller;
+        }
+
+        return null;
+    }
+
+    /** Separate result pages and autocomplete, ignoring unrelated URL parameters. */
+    private function repeatedJoliSearch($ip, array $input, $limit, $route)
+    {
+        $term = '';
+        foreach ($route === 'searchsuggestions' ? ['query', 's'] : ['s', 'search_query', 'q', 'tag'] as $name) {
+            if (isset($input[$name]) && $input[$name] !== '') {
+                $term = $input[$name];
+
+                break;
+            }
+        }
+        $term = trim(preg_replace('/\s+/u', ' ', $term));
+        if ($term === '' || $limit === 0) {
+            return false;
+        }
+        $kind = ($route === 'searchsuggestions' || isset($input['maxRows'])) ? 'suggest' : 'results';
+        $key = $kind . ':' . ($input['page'] ?? '1') . ':' . mb_strtolower($term, 'UTF-8');
+
+        return $this->counters()->repeated($ip, $key, $limit);
+    }
+
+    private function checkListing($ip, $joli)
     {
         $options = $this->options();
         if ($options['SP_MODE'] === 'off') {
@@ -200,18 +242,39 @@ class SearchProtect extends Module
         $reason = null;
         if (strlen($raw) > 2000) {
             $reason = 'querystring_too_long';
-        } elseif (SearchProtectPolicy::ambiguous($raw)
+        } elseif (SearchProtectPolicy::ambiguous($raw, $joli)
             || array_intersect(SearchProtectPolicy::FIELDS, array_keys($_GET), array_keys($_POST))) {
             $reason = 'duplicate_parameter';
         } elseif (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/x-www-form-urlencoded') === 0
-            && SearchProtectPolicy::ambiguous((string) file_get_contents('php://input', false, null, 0, 16384))) {
+            && SearchProtectPolicy::ambiguous((string) file_get_contents('php://input', false, null, 0, 16384), $joli)) {
             $reason = 'duplicate_parameter';
         } else {
             $reason = SearchProtectPolicy::check($_GET + $_POST, $options);
         }
 
+        if (!$reason && $joli === 'searchsuggestions') {
+            $input = $_GET + $_POST;
+            if (isset($_GET['query'], $_POST['query'])) {
+                $reason = 'duplicate_parameter';
+            } elseif (isset($input['query'])) {
+                $reason = SearchProtectPolicy::check(['s' => $input['query']], $options);
+                if (!$reason && strlen($input['query']) > 255) {
+                    $reason = 'query_too_long';
+                }
+            }
+        }
+        if (!$reason && $joli && (isset($_GET['maxRows']) || isset($_POST['maxRows']))) {
+            $rows = $_POST['maxRows'] ?? $_GET['maxRows'];
+            if (isset($_GET['maxRows'], $_POST['maxRows']) || !is_string($rows)
+                || !preg_match('/^[1-9][0-9]{0,2}$/D', $rows) || (int) $rows > $options['SP_SIZE_LIMIT']) {
+                $reason = 'page_size';
+            }
+        }
         if (!$reason && $options['SP_RATE'] > 0 && $this->counters()->exceeded($ip, $options['SP_RATE'])) {
             $reason = 'rate_limit';
+        }
+        if (!$reason && $joli && $this->repeatedJoliSearch($ip, $_GET + $_POST, $options['SP_JOLI_REPEAT'], $joli)) {
+            $reason = 'joli_repeat';
         }
         if ($reason === null) {
             return;
@@ -223,7 +286,7 @@ class SearchProtect extends Module
         }
 
         $this->countEvent('blocked_' . $reason);
-        $this->denyRequest($reason, $reason === 'rate_limit' ? 429 : 400);
+        $this->denyRequest($reason, in_array($reason, ['rate_limit', 'joli_repeat'], true) ? 429 : 400);
     }
 
     private function installConfig()
@@ -300,7 +363,8 @@ class SearchProtect extends Module
 
         $current = $params['controller'] ?? $this->context->controller;
         $isNativeSearch = $current instanceof SearchController && $current->php_self === 'search';
-        $listing = $this->isListingSearch($current) || $controller === 'search';
+        $joli = $this->joliSearchRoute($current, $controller, $uri);
+        $listing = $joli || $this->isListingSearch($current) || $controller === 'search';
         $isSearch = $listing || $isThirdParty;
 
         if (!$isSearch) {
@@ -324,7 +388,7 @@ class SearchProtect extends Module
             }
         }
         if ($listing) {
-            $this->checkListing($ip);
+            $this->checkListing($ip, $joli);
         }
         $query = '';
         foreach (['s', 'search_query', 'q'] as $name) {
@@ -611,14 +675,17 @@ class SearchProtect extends Module
 
     private function denyRequest($reason, $statusCode = 429)
     {
-        if ($statusCode === 400 || $reason === 'rate_limit') {
+        if ($statusCode === 400 || $reason === 'rate_limit' || $reason === 'joli_repeat') {
             http_response_code($statusCode);
             if ($statusCode === 429) {
-                header('Retry-After: ' . (60 - time() % 60));
+                header('Retry-After: ' . ($reason === 'joli_repeat' ? SearchProtectCounters::REPEAT_SECONDS : 60 - time() % 60));
             }
             header('Cache-Control: no-store');
 
             $title = $statusCode === 429 ? $this->l('Too many searches. Please wait a minute.') : $this->l('The search is not valid.');
+            if ($reason === 'joli_repeat') {
+                $title = $this->l('Too many searches. Please wait 10 seconds.');
+            }
             $message = $this->l('Return to the homepage and try a new search.');
             $ajax = Tools::getValue('ajax');
             $requestedWith = isset($_SERVER['HTTP_X_REQUESTED_WITH']) ? $_SERVER['HTTP_X_REQUESTED_WITH'] : '';
@@ -719,6 +786,7 @@ class SearchProtect extends Module
             'SP_SIZE_LIMIT' => [1, 999],
             'SP_WORDS' => [0, 100],
             'SP_RATE' => [0, 10000],
+            'SP_JOLI_REPEAT' => [0, 100],
         ];
     }
 
@@ -732,6 +800,7 @@ class SearchProtect extends Module
             'SP_PAGE_LIMIT' => $this->l('Highest search page'),
             'SP_SIZE_LIMIT' => $this->l('Maximum results per page'),
             'SP_WORDS' => $this->l('Maximum search words (0 disables)'),
+            'SP_JOLI_REPEAT' => $this->l('Identical JoliSearch requests per IP in 10 seconds (0 disables)'),
             'SP_RATE' => $this->l('Requests per IP per minute (0 disables)'),
         ];
     }
@@ -901,7 +970,7 @@ class SearchProtect extends Module
             ['form' => [
                 'legend' => ['title' => $this->l('Search pagination and request limits'), 'icon' => 'icon-filter'],
                 'input' => [
-                    $this->selectField('SP_MODE', $this->l('Additional checks for native and IQIT search'), [
+                    $this->selectField('SP_MODE', $this->l('Additional checks for native search, IQIT and JoliSearch'), [
                         'off' => $this->l('Disabled'),
                         'monitor' => $this->l('Observe only'),
                         'enforce' => $this->l('Enforce limits'),
@@ -910,6 +979,7 @@ class SearchProtect extends Module
                     $this->field('SP_SIZE_LIMIT', $labels['SP_SIZE_LIMIT']),
                     $this->field('SP_SIZES', $this->l('Allowed page sizes'), $this->l('Include the sizes offered by your theme. Example: 10,12,24,36')),
                     $this->field('SP_WORDS', $labels['SP_WORDS']),
+                    $this->field('SP_JOLI_REPEAT', $labels['SP_JOLI_REPEAT']),
                     $this->field('SP_RATE', $labels['SP_RATE'], $this->l('Includes AJAX. Check proxy settings before enabling.')),
                     $this->selectField('SP_ENTITIES', $this->l('Reject nested HTML entities'), $yesNo),
                     $this->selectField('SP_SORT_CHECK', $this->l('Validate sort order format'), $yesNo),
@@ -980,6 +1050,8 @@ class SearchProtect extends Module
                 return $this->l('Page parameter in search term');
             case 'word_limit':
                 return $this->l('Too many search words');
+            case 'joli_repeat':
+                return $this->l('Repeated JoliSearch requests');
             case 'rate_limit':
                 return $this->l('Request rate exceeded');
             default:

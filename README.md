@@ -14,7 +14,7 @@ Each link type can be left unchanged, repaired (default), or removed on search p
 
 ## Search pagination and request limits
 
-The additional rules run in `actionFrontControllerInitBefore` before listing queries. They cover native and IQIT searches, including AJAX. Other modules and web server rules may run first.
+The additional rules run in `actionFrontControllerInitBefore` before listing queries. They cover native search, IQIT and JoliSearch, including AJAX. Other modules and web server rules may run first.
 
 - Choose **Observe only** to count matches before enforcement on a new shop. Existing protection rules remain active. **Disabled** turns off only the additional rules.
 - **Enforce limits** is the default. The highest page defaults to 10. Explicit page sizes default to 10, 12, 24 and 36 plus the configured storefront default when applicable. Adjust the list and ceiling to match the theme. Higher pages and unsupported sizes return HTTP 400. The module does not hide pagination links or Show All controls.
@@ -58,10 +58,19 @@ Select **Use the Doofinder layer with local fallback** under **Configure → Fro
 
 The original input checks remain active independently of the new limits. The legacy event list is hidden in multistore because historical rows have no shop identifier.
 
+## JoliSearch repeat protection
+
+With **Enforce limits**, SearchProtect allows five attempts by default for the same shop, client IP, normalized search term and page in a rolling ten-second window. The `searchsuggestions` controller and requests with `maxRows` use a separate counter for suggestions. Case, extra whitespace and tracking parameters do not create a new counter. Each retry counts, including rejected requests. After ten seconds without another attempt, the same search is available again.
+
+Set **Identical JoliSearch requests per IP in 10 seconds** to a value from 1 to 100, or 0 to disable this rule. The default applies when the setting has not yet been saved. **Observe only** counts matches without rejecting them. The event code is `joli_repeat`. Rejections return HTTP 429 with `Retry-After: 10` and do not add an IP ban. The optional minute limit still applies across searches. The `maxRows` suggestion count must be a positive integer within the configured maximum results per page.
+
+Counters use keyed hashes in local cache files. Verify client IP handling behind a proxy and check that PHP can write the cache. Requests still reach PHP and PrestaShop before this hook runs. The rule does not change JoliSearch SEO metadata or redirect its searches.
+
 ## Detected endpoints
 
 - `/search` (PrestaShop native controller)
 - `/busqueda`, `/recherche`, `/ricerca` (localised search slugs)
+- `/module/ambjolisearch/jolisearch` and `/module/ambjolisearch/searchsuggestions` — JoliSearch
 - `/module/iqitsearch/` — IQITSearch
 - `/module/searchbar/` — PS Searchbar
 - `/module/elasticsearch/` — ElasticSearch bridge modules

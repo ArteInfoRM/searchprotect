@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.4] - 2026-12-28
+
+- Apply search validation and optional request limits to JoliSearch results and suggestions.
+- Limit repeated JoliSearch requests to five per IP, shop, term and page in ten seconds by default. Add a configurable threshold, observation counters and translated HTTP 429 responses.
+
 ## [1.2.3] - 2026-12-20
 
 ### Fixed
